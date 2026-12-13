@@ -57,16 +57,21 @@ Move Switchyard to Applications before setting it as your default browser or ins
 
 ### Nix Flake
 
+The default package is the GTK app on Linux and the native macOS app on Apple Silicon. Use `#sw` for the terminal picker on either platform.
+
 ```bash
-nix run github:alyraffauf/switchyard#switchyard
+nix run github:alyraffauf/switchyard
+nix run github:alyraffauf/switchyard#sw
 ```
 
-On Apple Silicon, the Nix package also includes the application bundle. The default Darwin package remains the terminal picker.
+To build and open the app from a local checkout on macOS, run
 
 ```bash
-nix build .#switchyard
+nix build
 open result/Applications/Switchyard.app
 ```
+
+With Home Manager, import `switchyard.homeManagerModules.switchyard` and set `programs.switchyard.enable = true;` to install the desktop app. On Linux, enable `xdg.mimeApps` to register Switchyard as your default browser. On macOS, use **General → Set as Default** in Switchyard.
 
 ### Building from source on Linux
 
