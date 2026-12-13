@@ -52,8 +52,12 @@ Move Switchyard to Applications before setting it as your default browser or ins
 - The picker shows the hostname once. Click it or press **⌘L** to edit the full link. You can also paste directly with **⌘V**. **⌘C** copies the full link or the selected text while editing.
 - Use **Browsers** to choose a favorite or hide entries from the picker. In **Rules** and **Redirects**, use **⌘N** to add an entry, double-click to edit, and drag entries to change their order.
 - To try the picker before changing your default, click the grid in the Settings toolbar, press **⌘O**, or run `target/release/Switchyard.app/Contents/MacOS/switchyard --picker https://example.org`.
-- For the browser extension, choose **Advanced → Browser Extension → Set Up**, install the extension and restart your browser. Repeat setup if you move the app.
+- In **Advanced → Browser Extension**, install the extension for your browser and turn on **Share browser list with the extension**. Restart your browser if the list doesn’t appear. Turning the switch off removes Switchyard’s registrations. If you move or update the app, open it once to repair existing registrations.
 - Switchyard and the terminal picker share `~/.config/switchyard/config.toml` (or `$XDG_CONFIG_HOME/switchyard/config.toml`). Browser IDs are macOS bundle identifiers such as `com.apple.Safari`. When importing Linux settings, reselect browsers in rules and preferences.
+
+If the extension can’t reach Switchyard, click **Switchyard Settings** in its popup to go straight to Advanced. Firefox and Zen share the Mozilla registration. Chrome, Chromium, Brave, Edge, Helium and Vivaldi each have their own.
+
+For automation, run `bash scripts/install-desktop-integration.sh --install` from a checkout. Use `--uninstall` to remove manual registrations.
 
 ### Nix Flake
 
@@ -72,6 +76,17 @@ open result/Applications/Switchyard.app
 ```
 
 With Home Manager, import `switchyard.homeManagerModules.switchyard` and set `programs.switchyard.enable = true;` to install the desktop app. On Linux, enable `xdg.mimeApps` to register Switchyard as your default browser. On macOS, use **General → Set as Default** in Switchyard.
+
+To have Home Manager register the extension host on macOS or Linux, first turn off manual integration in Settings or run the installer with `--uninstall`. Then enable both options and rebuild.
+
+```nix
+programs.switchyard = {
+  enable = true;
+  browserIntegration.enable = true;
+};
+```
+
+Install the browser extension separately. Home Manager updates the registrations on upgrades and removes them when you disable the option. The Mac switch is read-only while Home Manager controls the files. Flatpak browsers still need the standalone installer for sandbox permissions.
 
 ### Building from source on Linux
 

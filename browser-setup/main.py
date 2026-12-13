@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Switchyard desktop integration installer — https://github.com/alyraffauf/Switchyard
 
+from __future__ import annotations
+
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -11,6 +14,23 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 
 SWITCHYARD_APP_ID = "io.github.alyraffauf.Switchyard"
+HOST_NAME = "io.github.alyraffauf.switchyard"
+CHROMIUM_ORIGINS = [
+    "chrome-extension://ncehhpikkabfdcceimdhjjjodogflokc/",
+    "chrome-extension://gmdmmjfmpfbmddgphjbkbbmdolkifloi/",
+]
+FIREFOX_EXTENSIONS = ["switchyard@alyraffauf.github.io"]
+
+MACOS_CHROMIUM = (
+    "Google/Chrome",
+    "Chromium",
+    "BraveSoftware/Brave-Browser",
+    "Microsoft Edge",
+    "Vivaldi",
+    "net.imput.helium",
+)
+# Firefox and Zen both read the per-user Mozilla manifest.
+MACOS_MOZILLA = "Mozilla"
 
 FLATPAK_CHROMIUM: dict[str, str] = {
     "com.brave.Browser": "BraveSoftware/Brave-Browser",
@@ -50,15 +70,76 @@ NATIVE_FIREFOX = [".mozilla", ".librewolf"]
 @dataclass
 class NativeMessagingManifest:
     path: str
-    name: str = "io.github.alyraffauf.switchyard"
+    name: str = HOST_NAME
     description: str = "Switchyard browser selector"
     type: str = "stdio"
     allowed_origins: list[str] | None = None
     allowed_extensions: list[str] | None = None
 
+    def write(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        data = {key: value for key, value in asdict(self).items() if value is not None}
+        path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        print(f"  Installed {path}")
+
+
+def find_macos_host() -> Path:
+    applications = Path.home() / "Applications"
+    # Prefer stable app paths over the versioned Nix store target on PATH.
+    candidates = [
+        root / "Switchyard.app/Contents/MacOS/switchyard-native-host"
+        for root in (
+            applications / "Home Manager Apps",
+            applications,
+            Path("/Applications"),
+            Path("/Applications/Nix Apps"),
+        )
+    ]
+    if executable := shutil.which("switchyard"):
+        candidates.append(
+            Path(executable).resolve().with_name("switchyard-native-host")
+        )
+    for host in candidates:
+        if host.is_file() and os.access(host, os.X_OK):
+            # The bundle uses the symlink name to select native messaging mode.
+            return host
+    sys.exit(
+        "Could not find the native host. Install Switchyard.app in Applications first."
+    )
+
+
+def configure_macos(*, uninstall: bool) -> None:
+    support = Path.home() / "Library/Application Support"
+    host = None if uninstall else find_macos_host()
+    errors = []
+    for directory in (*MACOS_CHROMIUM, MACOS_MOZILLA):
+        path = support / directory / "NativeMessagingHosts" / f"{HOST_NAME}.json"
+        if path.is_symlink():
+            print(f"  Skipping externally managed {path}")
+            continue
+        try:
+            if host is None:
+                if path.exists():
+                    path.unlink()
+                    print(f"  Removed {path}")
+            elif directory == MACOS_MOZILLA:
+                NativeMessagingManifest(
+                    str(host), allowed_extensions=FIREFOX_EXTENSIONS
+                ).write(path)
+            else:
+                NativeMessagingManifest(
+                    str(host), allowed_origins=CHROMIUM_ORIGINS
+                ).write(path)
+        except OSError as error:
+            errors.append(f"{directory}: {error}")
+    if errors:
+        sys.exit("\n".join(errors))
+    if host is not None:
+        print(f"Using {host}. Restart your browser to use Switchyard.")
+
 
 def run(cmd: list[str]) -> bool:
-    return subprocess.run(cmd, capture_output=True).returncode == 0
+    return subprocess.run(cmd, capture_output=True, check=False).returncode == 0
 
 
 def flatpak_installed(flatpak: str | None, id: str) -> bool:
@@ -80,7 +161,7 @@ def find_switchyard(flatpak: str | None) -> str | None:
     return switchyard
 
 
-def write_wrapper(switchyard: str, path: Path):
+def write_wrapper(switchyard: str, path: Path) -> None:
     wrapper = f"""#!/bin/sh
 if [ "${{container-}}" = flatpak ]; then
     exec /usr/bin/flatpak-spawn --host {switchyard} --native-host "$@"
@@ -94,26 +175,30 @@ fi
     path.chmod(0o755)
 
 
-def install_manifests(switchyard: str, configs: list[Path], hosts_dir: str, **kwargs):
+def install_manifests(
+    switchyard: str,
+    configs: list[Path],
+    hosts_dir: str,
+    *,
+    allowed_origins: list[str] | None = None,
+    allowed_extensions: list[str] | None = None,
+) -> None:
     for config_dir in configs:
-        manifest_file = config_dir / hosts_dir / "io.github.alyraffauf.switchyard.json"
-        manifest_file.parent.mkdir(parents=True, exist_ok=True)
-        manifest = NativeMessagingManifest(
-            path=str(manifest_file.parent / "switchyard-native-host-wrapper.sh"),
-            **kwargs,
-        )
-        manifest_file.write_text(
-            json.dumps(
-                {key: val for key, val in asdict(manifest).items() if val is not None}
-            )
-        )
-        print(f"  Installed {manifest_file}")
-        write_wrapper(
-            switchyard, manifest_file.parent / "switchyard-native-host-wrapper.sh"
-        )
+        folder = config_dir / hosts_dir
+        manifest = folder / f"{HOST_NAME}.json"
+        if manifest.is_symlink():
+            print(f"  Skipping externally managed {manifest}")
+            continue
+        wrapper = folder / "switchyard-native-host-wrapper.sh"
+        write_wrapper(switchyard, wrapper)
+        NativeMessagingManifest(
+            path=str(wrapper),
+            allowed_origins=allowed_origins,
+            allowed_extensions=allowed_extensions,
+        ).write(manifest)
 
 
-def install(yes: bool = False):
+def install(yes: bool = False) -> None:
     print("Installing Switchyard native messaging host...")
 
     flatpak = shutil.which("flatpak")
@@ -145,17 +230,14 @@ def install(yes: bool = False):
         switchyard,
         chromium,
         "NativeMessagingHosts",
-        allowed_origins=[
-            "chrome-extension://ncehhpikkabfdcceimdhjjjodogflokc/",
-            "chrome-extension://gmdmmjfmpfbmddgphjbkbbmdolkifloi/",
-        ],
+        allowed_origins=CHROMIUM_ORIGINS,
     )
 
     install_manifests(
         switchyard,
         firefox,
         "native-messaging-hosts",
-        allowed_extensions=["switchyard@alyraffauf.github.io"],
+        allowed_extensions=FIREFOX_EXTENSIONS,
     )
 
     if to_override:
@@ -197,7 +279,7 @@ def install(yes: bool = False):
     print("\nManifests installed. Please restart your browser.")
 
 
-def uninstall():
+def uninstall() -> None:
     chromium = [
         Path.home() / f".var/app/{app_id}/config/{FLATPAK_CHROMIUM[app_id]}"
         for app_id in FLATPAK_CHROMIUM
@@ -212,27 +294,27 @@ def uninstall():
     for config_dir in chromium:
         hosts = config_dir / "NativeMessagingHosts"
         for file in (
-            hosts / "io.github.alyraffauf.switchyard.json",
+            hosts / f"{HOST_NAME}.json",
             hosts / "switchyard-native-host-wrapper.sh",
         ):
-            if file.exists():
+            if file.exists() and not file.is_symlink():
                 file.unlink()
                 print(f"  Removed {file}")
                 count += 1
     for profile_dir in firefox:
         hosts = profile_dir / "native-messaging-hosts"
         for file in (
-            hosts / "io.github.alyraffauf.switchyard.json",
+            hosts / f"{HOST_NAME}.json",
             hosts / "switchyard-native-host-wrapper.sh",
         ):
-            if file.exists():
+            if file.exists() and not file.is_symlink():
                 file.unlink()
                 print(f"  Removed {file}")
                 count += 1
     print(f"\nRemoved {count} file(s).")
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         prog="switchyard-browser-setup",
         description="Set up desktop integration between the Switchyard app and browser extension.",
@@ -259,10 +341,11 @@ def main():
         parser.print_help()
         sys.exit(0)
 
-    if args.install:
+    if sys.platform == "darwin":
+        configure_macos(uninstall=args.uninstall)
+    elif args.install:
         install(yes=args.yes)
-
-    if args.uninstall:
+    else:
         uninstall()
 
 

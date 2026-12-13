@@ -43,7 +43,7 @@ export function navigationCalls() {
 // Drive the popup's callbacks and flush state and effects synchronously. The
 // popup only uses useState, useRef and useEffect. DOM and React lifecycle
 // behavior are outside this test double's scope.
-export function openPopup(script, cache, update) {
+export function openPopup(script, cache, update, os = "linux") {
   const state = [];
   const pendingEffects = [];
   let slot = 0;
@@ -84,6 +84,9 @@ export function openPopup(script, cache, update) {
   };
 
   const runtime = {
+    getPlatformInfo(callback) {
+      callback({ os });
+    },
     sendNativeMessage(host, message, callback) {
       assert.equal(request, undefined, "one browser request per popup");
       request = { host, action: message.action, callback };
@@ -176,6 +179,10 @@ export function openPopup(script, cache, update) {
         .map((node) => ({ label: label(node), id: node.props.title ?? null }));
     },
     text: () => label(view),
+    links: () =>
+      [...elements(view)]
+        .filter((node) => node.type === "a")
+        .map((node) => node.props.href),
     click(row) {
       [...elements(view)]
         .filter((node) => node.type === "button")

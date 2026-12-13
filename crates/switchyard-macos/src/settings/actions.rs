@@ -12,8 +12,8 @@ use std::path::Path;
 use std::sync::Arc;
 use switchyard_core::config;
 use switchyard_core::config::Config;
+use switchyard_platform::browsers;
 use switchyard_platform::browsers::DefaultBrowser;
-use switchyard_platform::{browsers, integration};
 
 impl Controller {
     pub(crate) fn request_default(&self) {
@@ -111,25 +111,6 @@ impl Controller {
                         Err(error) => {
                             controller.inform("Couldn’t save settings", &error.to_string());
                         }
-                    }
-                }
-            },
-        );
-    }
-
-    pub(crate) fn install_extension(&self) {
-        self.ask(
-            "Set up the browser extension?",
-            "Move Switchyard to Applications first. This installs native messaging files in your Library for Chrome, Chromium, Firefox, Brave, Edge and Vivaldi.",
-            &["Install", "Cancel"],
-            |controller, response| {
-                if response == 0 {
-                    match integration::install() {
-                        Ok(()) => controller.inform(
-                            "Integration installed",
-                            "Restart your browser to use the Switchyard extension.",
-                        ),
-                        Err(error) => controller.inform("Couldn’t finish installation", &error.to_string()),
                     }
                 }
             },

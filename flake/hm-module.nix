@@ -12,6 +12,12 @@ in {
 
     package = lib.mkPackageOption self.packages.${pkgs.stdenv.hostPlatform.system} "switchyard" {};
 
+    browserIntegration.enable = lib.mkEnableOption ''
+      native messaging for the Switchyard extension in non-Flatpak browsers.
+      Disable existing manual registrations first. Home Manager owns the
+      manifests and updates their paths when the package changes
+    '';
+
     setAsDefaultBrowser = lib.mkOption {
       type = lib.types.bool;
       default = pkgs.stdenv.hostPlatform.isLinux;
@@ -34,6 +40,11 @@ in {
 
   config = lib.mkIf cfg.enable {
     home.packages = [cfg.package];
+    home.file = lib.mkIf cfg.browserIntegration.enable (import ./browser-integration.nix {
+      inherit pkgs;
+      inherit (cfg) package;
+      configHome = config.xdg.configHome;
+    });
 
     xdg.configFile."switchyard/config.toml" = lib.mkIf (cfg.settings != {}) {
       source = toml.generate "switchyard-config.toml" cfg.settings;

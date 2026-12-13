@@ -73,6 +73,8 @@ jobs:
         run: just test
       - name: Build and verify Switchyard.app
         run: macos/build.sh
+      - name: Test native messaging with the packaged app
+        run: python3 -B tests/packaging/macos_browser_setup_test.py
       - uses: actions/upload-artifact@v7
         with:
           name: Switchyard-macOS
@@ -93,6 +95,8 @@ jobs:
       - name: Type-check the extension
         working-directory: webextension
         run: npx --no-install tsc --noEmit
+      - name: Test extension native messaging
+        run: node --test webextension/tests/*.test.mjs
       - name: Validate Firefox manifest
         run: jq -e '.background.scripts == ["build/background.js"] and (.background.service_worker | not)' firefox-extension/manifest.json
       - name: Validate Chrome manifest

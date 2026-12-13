@@ -39,7 +39,7 @@ function App() {
   const [tab, setTab] = useState<chrome.tabs.Tab | null>(null);
   const [browsers, setBrowsers] = useState<Browser[]>(getCachedBrowsers);
   const [integrationStatus, setIntegrationStatus] = useState<
-    "loading" | "connected" | "unavailable"
+    "loading" | "connected" | "unavailable" | "macSetup"
   >("loading");
 
   const fetching = useRef(false);
@@ -60,8 +60,16 @@ function App() {
       (resp) => {
         fetching.current = false;
         const list = (resp as { browsers?: Browser[] } | undefined)?.browsers;
-        if (chrome.runtime.lastError || !Array.isArray(list)) {
-          setIntegrationStatus("unavailable");
+        const disconnected = Boolean(chrome.runtime.lastError);
+        if (disconnected || !Array.isArray(list)) {
+          chrome.runtime.getPlatformInfo(({ os }) => {
+            if (os === "mac" && disconnected) {
+              // Turning sharing off removes the Mac host registration.
+              cacheLocal([]);
+              setBrowsers([]);
+            }
+            setIntegrationStatus(os === "mac" ? "macSetup" : "unavailable");
+          });
           return;
         }
         cacheLocal(list);
@@ -97,6 +105,13 @@ function App() {
       )}
       {integrationStatus === "connected" && browsers.length === 0 && (
         <div className="hint">No visible browsers</div>
+      )}
+      {integrationStatus === "macSetup" && browsers.length === 0 && (
+        <div className="hint">
+          Turn on browser list sharing in{" "}
+          <a href="switchyard://settings/advanced">Switchyard Settings</a> under
+          Advanced.
+        </div>
       )}
       {integrationStatus === "unavailable" && browsers.length === 0 && (
         <div className="hint">

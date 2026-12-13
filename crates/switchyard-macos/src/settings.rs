@@ -14,12 +14,12 @@ use objc2_app_kit::{
     NSControlStateValueOn, NSLineBreakMode, NSPopUpButton, NSSwitch,
     NSUserInterfaceItemIdentification, NSView,
 };
-use objc2_foundation::ns_string;
+use objc2_foundation::{NSIndexSet, ns_string};
 use switchyard_app::choices;
 use switchyard_core::config::Config;
 use switchyard_core::{Browser, config};
-use switchyard_platform::browsers;
 use switchyard_platform::browsers::DefaultBrowser;
+use switchyard_platform::{browsers, integration};
 
 mod actions;
 
@@ -29,6 +29,14 @@ pub(super) const CONTENT: f64 = WIDTH - 2. * MARGIN;
 
 impl Controller {
     pub(super) fn show_settings(&self) {
+        self.present_settings(None);
+    }
+
+    pub(super) fn show_extension_settings(&self) {
+        self.present_settings(Some(Pane::Advanced));
+    }
+
+    fn present_settings(&self, requested: Option<Pane>) {
         // Give Settings the standard menu bar, Dock icon and app switching behavior.
         self.app()
             .setActivationPolicy(NSApplicationActivationPolicy::Regular);
@@ -40,9 +48,21 @@ impl Controller {
             self.present(window);
             return;
         }
-        self.refresh();
+        if let Some(pane) = requested
+            && pane != self.ivars().pane.get()
+            && let Some(index) = Pane::ALL.iter().position(|p| *p == pane)
+            && let Some(nav) = self.ivars().navigation.get()
+        {
+            nav.sidebar.selectRowIndexes_byExtendingSelection(
+                &NSIndexSet::indexSetWithIndex(index),
+                false,
+            );
+        } else {
+            self.refresh();
+        }
         self.present(window);
-        if !self.ivars().requesting_default.get()
+        if requested.is_none()
+            && !self.ivars().requesting_default.get()
             && self
                 .read_settings()
                 .is_some_and(|c| c.check_default_browser)
@@ -129,13 +149,22 @@ impl Controller {
         self.switch(parent, title, WIDTH - MARGIN - 52., y + 6., on, tag);
     }
 
-    fn switch(&self, parent: &NSView, title: &str, x: f64, y: f64, on: bool, tag: usize) {
+    fn switch(
+        &self,
+        parent: &NSView,
+        title: &str,
+        x: f64,
+        y: f64,
+        on: bool,
+        tag: usize,
+    ) -> Retained<NSSwitch> {
         let control = NSSwitch::new(self.mtm());
         control.setControlSize(NSControlSize::Small);
         control.setState(isize::from(on));
         control.setAccessibilityLabel(Some(&string(title)));
         self.bind(&control, sel!(toggle:), tag);
         place(parent, &control, x, y, 40., 26.);
+        control
     }
 
     fn general(&self, root: &NSView, c: &Config, choices: &[Browser]) {
@@ -321,22 +350,29 @@ impl Controller {
             30.,
             &NSColor::systemIndigoColor(),
         );
-        label(
+        let status = integration::status();
+        let title = "Share browser list with the extension";
+        label(root, title, MARGIN + 55., 51., CONTENT - 120., 13.);
+        detail(
             root,
-            "Open the current tab in another browser",
+            if status == integration::Status::Managed {
+                "Managed outside Switchyard."
+            } else {
+                "Restart your browser if the list doesn’t appear."
+            },
             MARGIN + 55.,
-            62.,
-            CONTENT - 168.,
-            13.,
+            71.,
+            CONTENT - 120.,
         );
-        self.action(
+        let toggle = self.switch(
             root,
-            "Set Up…",
-            sel!(installIntegration:),
-            WIDTH - MARGIN - 99.,
-            56.,
-            88.,
+            title,
+            WIDTH - MARGIN - 52.,
+            58.,
+            status != integration::Status::Disabled,
+            7,
         );
+        toggle.setEnabled(status != integration::Status::Managed);
         divider(root, MARGIN + 14., 102., CONTENT - 28.);
         label(root, "Get the extension", MARGIN + 14., 117., 260., 13.);
         self.action(
@@ -446,6 +482,13 @@ impl Controller {
             4 => |c| &mut c.remove_tracking_parameters,
             5 => |c| &mut c.stay_alive,
             6 => |c| &mut c.auto_close_after_copy,
+            7 => {
+                if let Err(error) = integration::set_enabled(active) {
+                    self.inform("Couldn’t update browser integration", &error.to_string());
+                    self.refresh();
+                }
+                return;
+            }
             tag if tag >= 10 => {
                 let id = self
                     .ivars()

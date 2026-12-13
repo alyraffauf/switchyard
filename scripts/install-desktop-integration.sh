@@ -14,6 +14,14 @@ if ! command -v python3 &>/dev/null; then
   exit 1
 fi
 
+# A checkout already has the matching installer. Piped scripts use the published copy.
+if [[ -n ${BASH_SOURCE[0]-} ]]; then
+  local_installer="$(dirname "${BASH_SOURCE[0]}")/../browser-setup/main.py"
+  if [[ -f $local_installer ]]; then
+    exec python3 "$local_installer" "$@"
+  fi
+fi
+
 PY_URL="https://raw.githubusercontent.com/alyraffauf/Switchyard/refs/heads/master/browser-setup/main.py"
 
 installer=$(mktemp "${TMPDIR:-/tmp}/switchyard-browser-setup.XXXXXXXX")

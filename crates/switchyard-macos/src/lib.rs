@@ -30,7 +30,7 @@ use std::cell::{Cell, OnceCell, RefCell};
 use switchyard_app::metadata;
 use switchyard_core::config::Config;
 use switchyard_core::{Browser, config};
-use switchyard_platform::browsers;
+use switchyard_platform::{browsers, integration};
 
 #[derive(Default)]
 struct State {
@@ -246,9 +246,6 @@ define_class!(
         #[unsafe(method(importConfiguration:))]
         fn import_configuration(&self, _: &NSButton) { self.import_config(); }
 
-        #[unsafe(method(installIntegration:))]
-        fn install_integration(&self, _: &NSButton) { self.install_extension(); }
-
         #[unsafe(method(firefoxExtension:))]
         fn firefox_extension(&self, _: &NSButton) { self.open_website(metadata::FIREFOX_EXTENSION_URL); }
 
@@ -342,6 +339,10 @@ impl Controller {
 
     fn handle(&self, raw: &str) {
         self.ivars().handled.set(true);
+        if raw.eq_ignore_ascii_case("switchyard://settings/advanced") {
+            self.show_extension_settings();
+            return;
+        }
         let config = load();
         match switchyard_platform::open(raw, &config, browsers::launch) {
             Ok(Some(url)) => self.show_picker(&url, &config, None),
@@ -459,6 +460,9 @@ impl Controller {
 pub fn run() {
     autoreleasepool(|_| {
         let mtm = MainThreadMarker::new().expect("AppKit requires the main thread");
+        if let Err(error) = integration::repair() {
+            eprintln!("Could not repair browser registration: {error}");
+        }
         let controller = Controller::new(mtm);
         let app = controller.app();
         app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
