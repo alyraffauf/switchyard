@@ -8,7 +8,7 @@ mod ui;
 use switchyard_core::{config, routing};
 use switchyard_platform::{browser, browserscan, host};
 
-#[must_use]
+#[must_use = "return the GTK application's exit status from main"]
 pub fn run() -> std::process::ExitCode {
     ui::run().into()
 }
