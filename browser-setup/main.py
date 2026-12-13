@@ -114,6 +114,9 @@ def configure_macos(*, uninstall: bool) -> None:
     errors = []
     for directory in (*MACOS_CHROMIUM, MACOS_MOZILLA):
         path = support / directory / "NativeMessagingHosts" / f"{HOST_NAME}.json"
+        if path.is_symlink():
+            print(f"  Skipping externally managed {path}")
+            continue
         try:
             if host is None:
                 if path.exists():
@@ -182,13 +185,17 @@ def install_manifests(
 ) -> None:
     for config_dir in configs:
         folder = config_dir / hosts_dir
+        manifest = folder / f"{HOST_NAME}.json"
+        if manifest.is_symlink():
+            print(f"  Skipping externally managed {manifest}")
+            continue
         wrapper = folder / "switchyard-native-host-wrapper.sh"
         write_wrapper(switchyard, wrapper)
         NativeMessagingManifest(
             path=str(wrapper),
             allowed_origins=allowed_origins,
             allowed_extensions=allowed_extensions,
-        ).write(folder / f"{HOST_NAME}.json")
+        ).write(manifest)
 
 
 def install(yes: bool = False) -> None:
@@ -290,7 +297,7 @@ def uninstall() -> None:
             hosts / f"{HOST_NAME}.json",
             hosts / "switchyard-native-host-wrapper.sh",
         ):
-            if file.exists():
+            if file.exists() and not file.is_symlink():
                 file.unlink()
                 print(f"  Removed {file}")
                 count += 1
@@ -300,7 +307,7 @@ def uninstall() -> None:
             hosts / f"{HOST_NAME}.json",
             hosts / "switchyard-native-host-wrapper.sh",
         ):
-            if file.exists():
+            if file.exists() and not file.is_symlink():
                 file.unlink()
                 print(f"  Removed {file}")
                 count += 1

@@ -95,6 +95,8 @@ jobs:
       - name: Type-check the extension
         working-directory: webextension
         run: npx --no-install tsc --noEmit
+      - name: Test extension native messaging
+        run: node --test webextension/tests/*.test.mjs
       - name: Validate Firefox manifest
         run: jq -e '.background.scripts == ["build/background.js"] and (.background.service_worker | not)' firefox-extension/manifest.json
       - name: Validate Chrome manifest
