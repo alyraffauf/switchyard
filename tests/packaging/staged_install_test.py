@@ -17,15 +17,19 @@ class StagedInstallTest(unittest.TestCase):
             tree = Path(temp)
             shutil.copy2(ROOT / "justfile", tree)
             shutil.copytree(ROOT / "data", tree / "data")
-            go = tree / "go"
-            go.write_text("#!/bin/sh\nprintf 'stub binary\\n' > switchyard\n")
-            go.chmod(0o755)
+            cargo = tree / "cargo"
+            cargo.write_text(
+                "#!/bin/sh\nmkdir -p target/release\n"
+                "printf 'stub binary\\n' > target/release/switchyard\n"
+            )
+            cargo.chmod(0o755)
             stage = tree / "package root"
             prefix = "/opt/Browser Tools"
             target = stage / prefix.lstrip("/")
             env = os.environ | {
                 "PATH": f"{tree}:{os.environ['PATH']}",
                 "DESTDIR": str(stage),
+                "CARGO_TARGET_DIR": "target",
                 "PREFIX": prefix,
             }
             expected = {

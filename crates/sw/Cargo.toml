@@ -1,0 +1,16 @@
+[package]
+name = "sw"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Switchyard terminal browser picker"
+
+[dependencies]
+crossterm = { version = "0.29", default-features = false, features = ["events", "bracketed-paste"] }
+switchyard-platform = { path = "../switchyard-platform" }
+switchyard-core = { path = "../switchyard-core" }
+terminal-colorsaurus = "1"
+unicode-segmentation = "1"
+unicode-width = "0.2"

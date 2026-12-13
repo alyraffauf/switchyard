@@ -5,8 +5,4 @@
     ./packages.nix
     ./treefmt.nix
   ];
-
-  perSystem = {pkgs, ...}: {
-    _module.args.goToolchain = pkgs.go_1_27;
-  };
 }

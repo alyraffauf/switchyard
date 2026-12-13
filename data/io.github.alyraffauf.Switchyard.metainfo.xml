@@ -66,7 +66,6 @@
     <description translate="no">
         <ul>
         <li>Fixed the missing context menu in the Chromium extension.</li>
-        <li>Updated the Go toolchain to 1.27.3.</li>
         <li>Updated Nix packaging.</li>
         </ul>
     </description>
@@ -375,17 +374,17 @@
     <screenshot>
       <caption>Bypass the launcher with simple rules.</caption>
       <image
-            >https://raw.githubusercontent.com/alyraffauf/switchyard/master/data/screenshots/browser-rules.png</image>
+            >https://raw.githubusercontent.com/alyraffauf/switchyard/master/website/src/assets/screenshots/browser-rules.png</image>
     </screenshot>
     <screenshot>
       <caption>Define powerful conditions for each rule.</caption>
       <image
-            >https://raw.githubusercontent.com/alyraffauf/switchyard/master/data/screenshots/edit-rules.png</image>
+            >https://raw.githubusercontent.com/alyraffauf/switchyard/master/website/src/assets/screenshots/edit-rules.png</image>
     </screenshot>
     <screenshot>
       <caption>Modify links before they open.</caption>
       <image
-            >https://raw.githubusercontent.com/alyraffauf/switchyard/master/data/screenshots/link-redirections.png</image>
+            >https://raw.githubusercontent.com/alyraffauf/switchyard/master/website/src/assets/screenshots/link-redirections.png</image>
     </screenshot>
   </screenshots>
 </component>

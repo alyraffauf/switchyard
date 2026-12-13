@@ -1,43 +1,35 @@
 {
-  buildGoModule,
   glib,
-  gobject-introspection,
   gtk4,
-  libadwaita,
   lib,
+  libadwaita,
   pkg-config,
-  vendorHash,
+  rustPlatform,
   wrapGAppsHook4,
 }:
-buildGoModule {
+rustPlatform.buildRustPackage {
   pname = "switchyard";
-  version = "dev";
+  version = (lib.importTOML ../Cargo.toml).workspace.package.version;
   src = ../.;
-  inherit vendorHash;
-  subPackages = ["cmd/switchyard"];
-
-  ldflags = [
-    "-s"
-    "-w"
-  ];
+  cargoLock.lockFile = ../Cargo.lock;
 
   nativeBuildInputs = [
+    glib
     pkg-config
     wrapGAppsHook4
   ];
 
   buildInputs = [
     glib
-    gobject-introspection
     gtk4
     libadwaita
-    pkg-config
   ];
 
   postInstall = ''
     install -Dm644 data/io.github.alyraffauf.Switchyard.desktop \
       $out/share/applications/io.github.alyraffauf.Switchyard.desktop
-
+    install -Dm644 data/io.github.alyraffauf.Switchyard.metainfo.xml \
+      $out/share/metainfo/io.github.alyraffauf.Switchyard.metainfo.xml
     install -Dm644 data/icons/hicolor/scalable/apps/io.github.alyraffauf.Switchyard.svg \
       $out/share/icons/hicolor/scalable/apps/io.github.alyraffauf.Switchyard.svg
   '';

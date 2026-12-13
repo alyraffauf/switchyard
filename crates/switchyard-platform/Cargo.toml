@@ -1,0 +1,27 @@
+[package]
+name = "switchyard-platform"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1"
+switchyard-core = { path = "../switchyard-core" }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+walkdir = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std", "block2", "objc2-core-foundation", "NSImage", "NSWorkspace",
+] }
+objc2-foundation = "0.3"
+plist = "1"
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

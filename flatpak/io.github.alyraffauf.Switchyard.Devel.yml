@@ -3,7 +3,7 @@ runtime: org.gnome.Platform
 runtime-version: "51"
 sdk: org.gnome.Sdk
 sdk-extensions:
-  - org.freedesktop.Sdk.Extension.golang
+  - org.freedesktop.Sdk.Extension.rust-stable
 command: switchyard
 
 finish-args:
@@ -40,22 +40,12 @@ modules:
   - name: switchyard
     buildsystem: simple
     build-options:
-      prepend-path: /usr/lib/sdk/golang/bin
+      prepend-path: /usr/lib/sdk/rust-stable/bin
       env:
-        GOROOT: /usr/lib/sdk/golang
-        GOTOOLCHAIN: local
-        # Use flatpak-builder's cache directory for Go cache
-        GOPATH: /run/build/switchyard/go
-        GOMODCACHE: /run/build/switchyard/go/pkg/mod
-        GOCACHE: /run/ccache/go-build-cache
-        GOPROXY: "off"
-        GOSUMDB: "off"
-        CGO_ENABLED: "1"
+        CARGO_HOME: /run/build/switchyard/cargo
     build-commands:
-      - |
-        mkdir -p "$GOCACHE"
-        go build -mod=mod -modcacherw -trimpath -o switchyard-bin ./cmd/switchyard
-      - install -Dm755 switchyard-bin /app/bin/switchyard-bin
+      - cargo --config flatpak/cargo-config.toml build --release --frozen
+      - install -Dm755 target/release/switchyard /app/bin/switchyard-bin
       - install -Dm755 flatpak/switchyard-wrapper.sh /app/bin/switchyard
       # Install desktop file and update app-id to .Devel
       - install -Dm644 data/io.github.alyraffauf.Switchyard.desktop /app/share/applications/io.github.alyraffauf.Switchyard.Devel.desktop
@@ -65,7 +55,7 @@ modules:
       - sed -i 's/io.github.alyraffauf.Switchyard/io.github.alyraffauf.Switchyard.Devel/g' /app/share/metainfo/io.github.alyraffauf.Switchyard.Devel.metainfo.xml
       - install -Dm644 data/icons/hicolor/scalable/apps/io.github.alyraffauf.Switchyard.svg /app/share/icons/hicolor/scalable/apps/io.github.alyraffauf.Switchyard.Devel.svg
     sources:
-      - go-modules.json
+      - cargo-sources.json
       - type: dir
         path: ..
         skip:
@@ -74,3 +64,4 @@ modules:
           - build-repo
           - switchyard
           - switchyard.flatpak
+          - target
