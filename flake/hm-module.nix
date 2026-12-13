@@ -14,9 +14,10 @@ in {
 
     setAsDefaultBrowser = lib.mkOption {
       type = lib.types.bool;
-      default = true;
+      default = pkgs.stdenv.hostPlatform.isLinux;
       description = ''
-        Register switchyard as the default handler for http(s) and text/html via {manpage}`home-configuration.nix(5)`'s {option}`xdg.mimeApps`.
+        On macOS, use Switchyard’s General settings to request the system confirmation.
+        On Linux, register switchyard as the default handler for http(s) and text/html via {manpage}`home-configuration.nix(5)`'s {option}`xdg.mimeApps`.
       '';
     };
 
@@ -38,7 +39,7 @@ in {
       source = toml.generate "switchyard-config.toml" cfg.settings;
     };
 
-    xdg.mimeApps.defaultApplications = lib.mkIf cfg.setAsDefaultBrowser {
+    xdg.mimeApps.defaultApplications = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && cfg.setAsDefaultBrowser) {
       "x-scheme-handler/http" = ["io.github.alyraffauf.Switchyard.desktop"];
       "x-scheme-handler/https" = ["io.github.alyraffauf.Switchyard.desktop"];
       "text/html" = ["io.github.alyraffauf.Switchyard.desktop"];

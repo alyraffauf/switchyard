@@ -4,7 +4,7 @@ _: {
       hooks = {
         alejandra.enable = true;
         deadnix.enable = true;
-        gofmt.enable = true;
+        rustfmt.enable = true;
         prettier.enable = true;
         shellcheck.enable = true;
 

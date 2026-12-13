@@ -21,27 +21,63 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
       - uses: extractions/setup-just@v4
-      - name: Check generated Flatpak Go module sources
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt, llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: Install GTK build and test dependencies
         run: |
-          scripts/generate-flatpak-go-modules.py
-          git diff --exit-code -- flatpak/go-modules.json
-      - name: Test internal packages with coverage
-        run: just test-coverage
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libadwaita-1-dev xvfb dbus-x11
+      - name: Check generated Flatpak Cargo sources
+        run: |
+          scripts/generate-flatpak-cargo-sources.py
+          git diff --exit-code -- flatpak/cargo-sources.json
+      - name: Check formatting and Clippy pedantic lints
+        run: just lint
+      - name: Test packaging and browser setup
+        run: python3 -B -m unittest discover -s tests/packaging -p '*_test.py'
+      - name: Test Switchyard and sw with coverage
+        env:
+          SWITCHYARD_GTK_TEST: "1"
+          GTK_A11Y: none
+          GSK_RENDERER: cairo
+        run: dbus-run-session -- xvfb-run -a just test-coverage
       - name: Display coverage summary
         run: |
-          echo "## Test Coverage Summary" >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
-          go tool cover -func=coverage.out >> $GITHUB_STEP_SUMMARY
-          echo '```' >> $GITHUB_STEP_SUMMARY
+          {
+            echo "## Test Coverage Summary"
+            echo '```'
+            cargo llvm-cov report -p '*' --summary-only
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload coverage report
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
-          path: coverage.out
+          path: target/coverage.lcov
+
+  build-macos:
+    name: "Build macOS app"
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: extractions/setup-just@v4
+      - name: Check formatting and Clippy pedantic lints
+        run: just lint
+      - name: Test AppKit and the shared core
+        run: just test
+      - name: Build and verify Switchyard.app
+        run: macos/build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Switchyard-macOS
+          path: target/release/Switchyard.zip
+          if-no-files-found: error
 
   build-webextension:
     name: "Build WebExtension"
@@ -54,6 +90,9 @@ jobs:
       - uses: extractions/setup-just@v4
       - name: Bundle extension for Firefox and Chrome
         run: just bundle-extension
+      - name: Type-check the extension
+        working-directory: webextension
+        run: npx --no-install tsc --noEmit
       - name: Validate Firefox manifest
         run: jq -e '.background.scripts == ["build/background.js"] and (.background.service_worker | not)' firefox-extension/manifest.json
       - name: Validate Chrome manifest
@@ -127,7 +166,7 @@ jobs:
   publish-github:
     name: "Publish GitHub Release"
     if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish)
-    needs: [build-flatpak, test, publish-amo, publish-cws]
+    needs: [build-flatpak, build-macos, test, publish-amo, publish-cws]
     runs-on: ubuntu-latest
     permissions:
       contents: write

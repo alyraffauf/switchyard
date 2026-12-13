@@ -1,0 +1,13 @@
+[package]
+name = "switchyard-routing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+percent-encoding = "2"
+regex = "1"
+regex-syntax = "0.8"
+serde = { version = "1", features = ["derive"] }

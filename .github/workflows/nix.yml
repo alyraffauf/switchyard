@@ -20,6 +20,8 @@ jobs:
         with:
           name: switchyard
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+      - name: Check the flake and repository formatting
+        run: nix flake check --no-write-lock-file -L
       - name: Build switchyard
         run: nix build .#switchyard -L
 

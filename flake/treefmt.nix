@@ -4,7 +4,7 @@ _: {
       programs = {
         alejandra.enable = true;
         deadnix.enable = true;
-        gofmt.enable = true;
+        rustfmt.enable = true;
         prettier.enable = true;
         shellcheck.enable = true;
         shfmt.enable = true;

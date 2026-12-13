@@ -1,33 +1,23 @@
 {
-  buildGoModule,
+  apple-sdk_26,
   lib,
+  rustPlatform,
   stdenv,
-  vendorHash,
 }:
-buildGoModule {
+rustPlatform.buildRustPackage {
   pname = "switchyard-sw";
-  version = "dev";
+  version = (lib.importTOML ../Cargo.toml).workspace.package.version;
   src = ../.;
-  inherit vendorHash;
-  subPackages = ["cmd/sw"];
-
-  # Darwin's browser scanner calls NSWorkspace via cgo; Linux's is pure Go,
-  # so CGO stays off there for a fully static binary.
-  env.CGO_ENABLED =
-    if stdenv.hostPlatform.isDarwin
-    then "1"
-    else "0";
-
-  ldflags = [
-    "-s"
-    "-w"
-  ];
+  cargoLock.lockFile = ../Cargo.lock;
+  cargoBuildFlags = ["-p" "sw"];
+  cargoTestFlags = ["-p" "sw"];
+  buildInputs = lib.optionals stdenv.hostPlatform.isDarwin [apple-sdk_26];
 
   meta = with lib; {
     description = "Switchyard's terminal browser picker";
     homepage = "https://github.com/alyraffauf/switchyard";
     license = licenses.gpl3Plus;
-    platforms = platforms.unix;
+    platforms = platforms.linux ++ platforms.darwin;
     mainProgram = "sw";
   };
 }

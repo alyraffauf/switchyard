@@ -1,0 +1,30 @@
+[package]
+name = "switchyard-macos"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[target.'cfg(target_os = "macos")'.dependencies]
+switchyard-core = { path = "../switchyard-core" }
+switchyard-app = { path = "../switchyard-app" }
+switchyard-platform = { path = "../switchyard-platform" }
+objc2 = "0.6"
+objc2-foundation = "0.3"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std", "block2", "objc2-core-foundation", "NSAlert", "NSAppearance", "NSApplication", "NSBox",
+    "NSButton", "NSButtonCell", "NSCell", "NSColor", "NSControl", "NSEvent",
+    "NSFont", "NSGraphics", "NSImage", "NSImageView", "NSMenu", "NSMenuItem",
+    "NSOpenPanel", "NSPanel", "NSPasteboard", "NSPopUpButton", "NSResponder",
+    "NSRunningApplication", "NSSavePanel", "NSScrollView", "NSStackView",
+    "NSText", "NSTextField", "NSTextFieldCell", "NSView", "NSVisualEffectView", "NSWindow",
+    "NSWorkspace", "NSBitmapImageRep", "NSImageRep", "NSParagraphStyle",
+    "NSLayoutAnchor", "NSLayoutConstraint", "NSLayoutGuide",
+    "NSSplitView", "NSSplitViewItem", "NSSplitViewController", "NSSplitViewItemAccessoryViewController", "NSViewController",
+    "NSToolbar", "NSToolbarItem", "NSSwitch", "NSGlassEffectView",
+    "NSDragging", "NSPasteboardItem", "NSTableView", "NSTableCellView", "NSTableColumn", "NSTableHeaderView",
+    "NSUserInterfaceItemIdentification", "NSAccessibilityProtocols", "NSAccessibility",
+] }
+block2 = "0.6"
+dispatch2 = "0.3"

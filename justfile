@@ -10,15 +10,25 @@ default:
 
 # Install development dependencies
 install-deps:
-    sudo dnf install golang gtk4-devel glib2-devel gobject-introspection-devel libadwaita-devel just
+    sudo dnf install cargo rust clippy rustfmt gtk4-devel glib2-devel gobject-introspection-devel libadwaita-devel just
 
 # Install Flatpak dependencies
 install-flatpak-deps:
-    flatpak install flathub org.gnome.Platform//51 org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.golang//26.08
+    flatpak install flathub org.gnome.Platform//51 org.gnome.Sdk//51 org.freedesktop.Sdk.Extension.rust-stable//26.08
 
 # Build the application
 build:
-    go build -mod=mod -trimpath -ldflags="-s -w" -o switchyard ./cmd/switchyard
+    cargo build --release --locked
+    cp "${CARGO_TARGET_DIR:-target}/release/switchyard" switchyard
+
+# Build the terminal picker without GTK
+build-sw:
+    cargo build --release --locked -p sw
+    cp "${CARGO_TARGET_DIR:-target}/release/sw" sw
+
+# Build the native macOS application bundle and zip archive
+macos:
+    macos/build.sh
 
 # Install to system
 install: build
@@ -36,12 +46,13 @@ uninstall:
 
 # Clean build artifacts
 clean:
-    rm -f switchyard
+    cargo clean
+    rm -f switchyard sw
 
 # Update the bundled AdGuard tracking-parameter filter list
 update-adguard:
-    curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardFilters/master/TrackParamFilter/sections/general_url.txt -o internal/routing/embedded/adguard_filter.txt
-    @echo "Updated internal/routing/embedded/adguard_filter.txt"
+    curl -fsSL https://raw.githubusercontent.com/AdguardTeam/AdGuardFilters/master/TrackParamFilter/sections/general_url.txt -o crates/switchyard-routing/data/adguard_filter.txt
+    @echo "Updated crates/switchyard-routing/data/adguard_filter.txt"
 
 # Set as default browser
 set-default:
@@ -49,22 +60,24 @@ set-default:
     xdg-mime default {{APPID}}.desktop x-scheme-handler/https
     @echo "Switchyard is now your default browser"
 
-# Update Go dependencies
-update-go-deps:
-    go mod tidy
-    scripts/generate-flatpak-go-modules.py
+# Update Rust dependencies and Flatpak sources
+update-rust-deps:
+    cargo update
+    scripts/generate-flatpak-cargo-sources.py
+
+# Check formatting and lint every workspace target
+lint:
+    cargo fmt --all --check
+    cargo clippy --workspace --locked --all-targets -- -D warnings -D clippy::pedantic
 
 # Run unit tests
 test:
-    go test ./internal/...
+    cargo test --workspace --locked
 
 # Run tests with coverage report
 test-coverage:
     @echo "Running tests with coverage..."
-    go test -coverprofile=coverage.out ./internal/...
-    go tool cover -func=coverage.out
-    @echo ""
-    @echo "To view HTML coverage report, run: go tool cover -html=coverage.out"
+    cargo llvm-cov --workspace --locked --lcov --output-path target/coverage.lcov
 
 # Build and install Flatpak (development version)
 flatpak:
@@ -123,6 +136,7 @@ release version:
     manifest="webextension/manifest.json"
     firefox_manifest="webextension/manifest.firefox.json"
     pkgjson="webextension/package.json"
+    pkglock="webextension/package-lock.json"
 
     if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
         echo "error: '$version' is not valid semver (expected X.Y.Z)" >&2
@@ -135,9 +149,9 @@ release version:
         exit 1
     fi
 
-    dirty="$(git status --porcelain -- ':!gtk/app.go' ":!${metainfo}" ":!${manifest}" ":!${firefox_manifest}" ":!${pkgjson}")"
+    dirty="$(git status --porcelain -- ':!Cargo.toml' ':!Cargo.lock' ":!${metainfo}" ":!${manifest}" ":!${firefox_manifest}" ":!${pkgjson}" ":!${pkglock}")"
     if [ -n "$dirty" ]; then
-        echo "error: working tree has changes outside gtk/app.go, ${metainfo}, ${manifest}, ${firefox_manifest}, ${pkgjson}:" >&2
+        echo "error: working tree has changes outside Cargo.toml, Cargo.lock, ${metainfo}, ${manifest}, ${firefox_manifest}, ${pkgjson}, ${pkglock}:" >&2
         echo "$dirty" >&2
         exit 1
     fi
@@ -155,11 +169,8 @@ release version:
 
     just test
 
-    sed -i -E "s/^(\s*Version\s*=\s*)\"[^\"]+\"/\1\"${version}\"/" gtk/app.go
-    if ! grep -qE "Version\s*=\s*\"${version}\"" gtk/app.go; then
-        echo "error: failed to update Version in gtk/app.go" >&2
-        exit 1
-    fi
+    sed -i -E "s/^version = .*/version = \"${version}\"/" Cargo.toml
+    cargo update --offline --workspace
 
     sed -i -E 's/^(\s*"version"\s*:\s*)"[^"]+"/\1"'"${version}"'"/' "${manifest}"
     if ! grep -qE '"version"\s*:\s*"'"${version}"'"' "${manifest}"; then
@@ -173,13 +184,9 @@ release version:
         exit 1
     fi
 
-    sed -i -E 's/^(\s*"version"\s*:\s*)"[^"]+"/\1"'"${version}"'"/' "${pkgjson}"
-    if ! grep -qE '"version"\s*:\s*"'"${version}"'"' "${pkgjson}"; then
-        echo "error: failed to update version in ${pkgjson}" >&2
-        exit 1
-    fi
+    (cd webextension && npm version --no-git-tag-version --ignore-scripts --allow-same-version "${version}")
 
-    git add gtk/app.go "${metainfo}" "${manifest}" "${firefox_manifest}" "${pkgjson}"
+    git add Cargo.toml Cargo.lock "${metainfo}" "${manifest}" "${firefox_manifest}" "${pkgjson}" "${pkglock}"
     git commit -m "update for ${tag}"
     git tag -a "${tag}" -m "${tag}"
     git push origin master

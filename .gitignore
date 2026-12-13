@@ -12,10 +12,11 @@ build-repo/
 build/
 node_modules/
 webextension/build/
-coverage.out
 repo/
 /switchyard
 switchyard-webextension-chrome.zip
 firefox-extension/
 result
 /sw
+
+/target/

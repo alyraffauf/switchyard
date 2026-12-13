@@ -1,5 +1,5 @@
 {
-  description = "Aly's flake template with flake-parts.";
+  description = "Switchyard browser launcher and terminal picker for Linux and macOS";
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0";

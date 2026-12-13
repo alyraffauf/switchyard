@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <gresource prefix="/io/github/alyraffauf/Switchyard/icons">
+    <file alias="scalable/apps/io.github.alyraffauf.Switchyard.svg">icons/hicolor/scalable/apps/io.github.alyraffauf.Switchyard.svg</file>
+  </gresource>
+</gresources>
