@@ -1,0 +1,89 @@
+---
+import { Icon } from "astro-icon/components";
+import Screenshot from "./Screenshot.astro";
+
+interface Props {
+  title: string;
+  linux: ImageMetadata;
+  macos: ImageMetadata;
+  initial: "linux" | "macos";
+}
+const { title, linux, macos, initial } = Astro.props;
+---
+
+<fieldset>
+  <legend class="sr-only">{title} screenshots</legend>
+  <div class="platforms">
+    <label>
+      <input
+        class="sr-only"
+        type="radio"
+        name={title}
+        value="linux"
+        checked={initial === "linux"}
+      />
+      <Icon name="simple-icons:linux" /> Linux
+    </label>
+    <label>
+      <input
+        class="sr-only"
+        type="radio"
+        name={title}
+        value="macos"
+        checked={initial === "macos"}
+      />
+      <Icon name="simple-icons:apple" /> macOS
+    </label>
+  </div>
+  <div class="linux">
+    <Screenshot linux src={linux} alt={`${title} on Linux in dark mode`} />
+  </div>
+  <div class="macos">
+    <Screenshot src={macos} alt={`${title} on macOS`} />
+  </div>
+</fieldset>
+
+<style>
+  fieldset {
+    min-width: 0;
+    display: grid;
+    align-items: center;
+    grid-template-rows: auto 1fr;
+    gap: 1.75rem;
+  }
+  .linux,
+  .macos {
+    grid-area: 2 / 1;
+  }
+  fieldset:has([value="linux"]:checked) .macos,
+  fieldset:has([value="macos"]:checked) .linux {
+    visibility: hidden;
+  }
+  .platforms {
+    justify-self: center;
+    display: flex;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    padding: 3px;
+    background-color: var(--color-bg);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    padding: 0.4rem 1rem;
+    border-radius: inherit;
+    color: var(--color-text-muted);
+  }
+  label:has(:checked) {
+    background-color: var(--color-primary-dark);
+    color: white;
+  }
+  label:has(:focus-visible) {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+</style>

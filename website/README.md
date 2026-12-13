@@ -1,6 +1,6 @@
 # Switchyard Website
 
-Landing page for [Switchyard](https://github.com/alyraffauf/switchyard), a rules-based URL router for Linux.
+Landing page for [Switchyard](https://github.com/alyraffauf/switchyard), a rules-based URL router for Linux and macOS.
 
 Built with Astro. Published as a container image to `ghcr.io/alyraffauf/switchyard-website`.
 

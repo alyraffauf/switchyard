@@ -1,0 +1,57 @@
+---
+import { Icon } from "astro-icon/components";
+---
+
+<dialog aria-label="Screenshot preview">
+  <form method="dialog">
+    <button aria-label="Close screenshot" autofocus>
+      <Icon name="lucide:x" class="size-6" />
+    </button>
+  </form>
+  <img alt="" />
+</dialog>
+
+<script>
+  const dialog = document.querySelector("dialog")!;
+  const preview = dialog.querySelector("img")!;
+  document.querySelectorAll("[data-lightbox]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const image = button.querySelector("img")!;
+      preview.src = image.currentSrc || image.src;
+      preview.alt = image.alt;
+      preview.style.borderRadius = image.style.borderRadius;
+      preview.style.width = `${Number(image.getAttribute("width")) / Math.min(2, window.devicePixelRatio)}px`;
+      dialog.showModal();
+    });
+  });
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
+<style>
+  dialog {
+    margin: auto;
+    background: transparent;
+    overflow: visible;
+  }
+  dialog::backdrop {
+    background: rgb(10 18 13 / 82%);
+    backdrop-filter: blur(6px);
+  }
+  dialog img {
+    max-width: min(92vw, 68rem);
+    max-height: 82dvh;
+    object-fit: contain;
+  }
+  button {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    border-radius: 50%;
+    padding: 0.5rem;
+    color: white;
+    background: rgb(255 255 255 / 15%);
+    cursor: pointer;
+  }
+</style>

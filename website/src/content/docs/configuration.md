@@ -11,12 +11,15 @@ Switchyard can be configured through its settings UI or by editing the config fi
 - Standard: `~/.config/switchyard/config.toml`
 - Flatpak: `~/.var/app/io.github.alyraffauf.Switchyard/config/switchyard/config.toml`
 
+Both desktop apps and the terminal picker honor `XDG_CONFIG_HOME`. The examples below use Linux desktop file IDs. On macOS use bundle identifiers for rules, favorites and hidden browsers. For example, a rule can set `browser = 'com.apple.Safari'`.
+
 ## Example
 
 ```toml
 prompt_on_click = true
 favorite_browser = ''
 check_default_browser = true
+remove_tracking_parameters = true
 
 # Link redirections (domain type is default)
 [[redirections]]
@@ -26,12 +29,6 @@ replace = 'twitter.com'
 [[redirections]]
 find = 'reddit.com'
 replace = 'old.reddit.com'
-
-# Pattern redirection to remove query parameters
-[[redirections]]
-type = 'wildcard'
-find = '?utm_*'
-replace = ''
 
 # Browser rule with a single condition
 [[rules]]
@@ -101,10 +98,15 @@ pattern = 'amazon'
 
 ## Settings
 
-- **prompt_on_click**: Show launcher when no rule matches (default: true).
-- **favorite_browser**: Favorite browser that always appears first in launcher and is used as fallback when launcher is disabled.
-- **check_default_browser**: Prompt to set Switchyard as system default browser on startup (default: true).
-- **auto_close_after_copy**: Close the launcher after `Ctrl+C` copies the selected URL text (default: false).
+- **prompt_on_click** shows the picker when no rule matches. It defaults to on.
+- **favorite_browser** puts a browser first in the picker and uses it as the fallback when the picker is disabled.
+- **check_default_browser** prompts you at startup to set Switchyard as your default browser. It defaults to on.
+- **auto_close_after_copy** closes the picker after you copy a link with **Ctrl+C** on Linux or **⌘C** on macOS. It defaults to off.
+- **hidden_browsers** lists the browser IDs to hide in the picker.
+- **show_app_names** displays names under browser icons. It defaults to on for macOS and off for Linux.
+- **force_dark_mode** requests a dark interface. It defaults to on for Linux and off for macOS.
+- **stay_alive** keeps Switchyard running in the background by default.
+- **remove_tracking_parameters** strips known tracking parameters. It defaults to off.
 
 ## Browser Rules
 
@@ -113,7 +115,7 @@ Browser rules define how URLs are routed to browsers. Each rule has conditions t
 - **name**: Optional friendly name displayed in the UI.
 - **conditions**: Array of conditions to match (see below).
 - **logic**: How to combine conditions: `all` (AND) or `any` (OR). Default: `all`.
-- **browser**: [Desktop file ID](https://specifications.freedesktop.org/desktop-entry-spec/latest/) of the target browser (e.g. `firefox.desktop`, `com.google.Chrome.desktop`).
+- **browser**: The target browser’s Linux [desktop file ID](https://specifications.freedesktop.org/desktop-entry-spec/latest/) or macOS bundle identifier.
 - **always_ask**: If true, show browser launcher instead of auto-opening (default: false).
 
 ## Conditions
@@ -148,7 +150,7 @@ Link redirections modify URLs before browser rules are evaluated.
 
 ### Redirection Types
 
-**Domain** redirections match the exact hostname, including the ports (if any). Use this to switch between sites:
+**Domain** redirections match the hostname alone. Leave the port out of the pattern. Switchyard keeps the original port, so the first rule below changes `https://reddit.com:8080/r/test` to `https://old.reddit.com:8080/r/test`.
 
 ```toml
 [[redirections]]
@@ -160,19 +162,7 @@ find = 'x.com'
 replace = 'twitter.com'
 ```
 
-**Wildcard** redirections match anywhere in the URL and support `*` wildcards. Use this to clean up links:
-
-```toml
-[[redirections]]
-type = 'wildcard'
-find = '?utm_*'
-replace = ''
-
-[[redirections]]
-type = 'wildcard'
-find = '&fbclid=*'
-replace = ''
-```
+**Wildcard** redirections match anywhere in the URL. A trailing `*` can consume the rest of the address, including other query parameters. To strip individual tracking parameters and keep the rest, use `remove_tracking_parameters = true`.
 
 **Regex** redirections use regular expressions with capture group support (`$1`, `$2`, etc.) for complex transformations:
 

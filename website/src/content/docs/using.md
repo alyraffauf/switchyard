@@ -1,26 +1,44 @@
 ---
 title: Using Switchyard
-description: Learn what Switchyard does and how to start routing links.
+description: Install the desktop app and choose which browser opens a link.
 order: 10
 ---
 
-Switchyard is a powerful, rules-based browser launcher. Once it is set as your default browser, clicked links pass through Switchyard first. It can then open the link in a specific browser, ask you which browser to use, or rewrite the URL before opening it.
+Set Switchyard as your default browser to choose where links from other apps open. Try it with a link from a chat or email. Once you know which sites you always open in the same browser, [add rules](/docs/configuration/) to skip the picker for those sites.
 
-Use it when different parts of your life live in different browsers: work links in Chrome, personal links in Firefox, video links in Brave, or to add privacy-friendly redirects before anything opens.
+## macOS
 
-The basic flow is:
+On Apple Silicon, you can install Switchyard with [Home Manager](/docs/home-manager/). To build it yourself, use macOS 13 or later, the Xcode Command Line Tools and Rust 1.92 or later. Use the macOS 26 SDK or newer for Liquid Glass.
 
-1. Set Switchyard as your default browser.
-2. Add browser rules for domains, keywords, globs, or regular expressions.
-3. Optionally add link redirections to clean up or rewrite URLs.
-4. Let Switchyard route links automatically, or show the launcher when no rule matches.
+```bash
+git clone https://github.com/alyraffauf/switchyard.git
+cd switchyard
+macos/build.sh
+open target/release
+```
 
-## Set as Default Browser
+Drag **Switchyard.app** into **Applications** and open it. The local build uses an ad hoc signature and skips notarization.
 
-After installation, set Switchyard as your default browser so it can route all clicked links:
+1. Press **⌘O** in Settings to try the picker. Paste a link with **⌘V**.
+2. Click a browser or press **⌘1** through **⌘9**. **Return** opens the first browser and **Escape** dismisses the picker.
+3. To route links from other apps, choose **General → Set as Default** and confirm the change in macOS.
+
+Click the hostname or press **⌘L** to edit the full address. **⌘C** copies the link, or the selected text while editing. The **•••** menu also lets you copy the link or open Settings.
+
+Closing Settings hides the Dock icon. Reopen Switchyard from Applications to change your preferences. In **Browsers**, choose a favorite or hide apps from the picker. In **Rules** and **Redirects**, press **⌘N** to add an entry, double-click to edit, or drag to reorder.
+
+## Linux
+
+Install Switchyard from [Flathub](https://flathub.org/apps/io.github.alyraffauf.Switchyard) or with [Home Manager](/docs/home-manager/).
+
+```bash
+flatpak install flathub io.github.alyraffauf.Switchyard
+```
+
+Choose Switchyard as your default web browser in your desktop settings or run this command.
 
 ```bash
 xdg-settings set default-web-browser io.github.alyraffauf.Switchyard.desktop
 ```
 
-Or use your desktop environment's graphical settings to set Switchyard as the default browser.
+Click a browser in the picker or press **Ctrl+1** through **Ctrl+9**. You can edit the address before opening it, copy selected text with **Ctrl+C**, or dismiss the picker with **Escape**.

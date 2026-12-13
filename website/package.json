@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "bun scripts/generate-og-image.mjs && astro build",
+    "build": "node scripts/generate-og-image.mjs && astro build",
     "check": "bun run typecheck && bun run lint && bun run format:check",
     "lint": "oxlint",
     "preview": "astro preview",
-    "generate-og": "bun scripts/generate-og-image.mjs",
+    "generate-og": "node scripts/generate-og-image.mjs",
     "typecheck": "tsc",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -22,6 +22,7 @@
     "astro-icon": "^1.2.0"
   },
   "devDependencies": {
+    "@fontsource/inter": "^5.3.2",
     "@resvg/resvg-js": "^2.6.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.20.2",
@@ -29,6 +30,7 @@
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^1.0.0",
     "satori": "^0.33.4",
+    "sharp": "0.35.4",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"
   },

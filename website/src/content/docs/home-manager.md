@@ -1,21 +1,21 @@
 ---
-title: home-manager
-description: Install Switchyard and register it as the default browser via home-manager.
+title: Home Manager
+description: Install the GTK app on Linux or the native Mac app on Apple Silicon with Nix.
 order: 22
 ---
 
-Switchyard's flake exposes a [home-manager](https://nix-community.github.io/home-manager/) module that installs the package, optionally writes `~/.config/switchyard/config.toml`, and registers Switchyard as the default handler for `http(s)`/`text/html`.
+The Switchyard flake selects the desktop app for your platform. To try it before adding it to [Home Manager](https://nix-community.github.io/home-manager/), run `nix run github:alyraffauf/switchyard`. For the [terminal picker](/docs/tui/), use `github:alyraffauf/switchyard#sw`.
 
 ## Setup
 
-Add the flake to your inputs and import the module:
+Add `switchyard` to your flake inputs and import its module. This example uses `x86_64-linux`. On Apple Silicon, use `aarch64-darwin`.
 
 ```nix
 # flake.nix
 {
   inputs.switchyard.url = "github:alyraffauf/switchyard";
-  # ...
-  outputs = { self, nixpkgs, home-manager, switchyard, ... }: {
+  # Keep your existing nixpkgs and home-manager inputs.
+  outputs = { nixpkgs, home-manager, switchyard, ... }: {
     homeConfigurations.you = home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       modules = [
@@ -27,45 +27,42 @@ Add the flake to your inputs and import the module:
 }
 ```
 
+Enable the app in your existing Home Manager configuration and rebuild.
+
 ```nix
 # home.nix
-{ ... }: {
-  xdg.mimeApps.enable = true;
-
-  programs.switchyard = {
-    enable = true;
-    setAsDefaultBrowser = true;
-  };
+{ pkgs, ... }: {
+  xdg.mimeApps.enable = pkgs.stdenv.hostPlatform.isLinux;
+  programs.switchyard.enable = true;
 }
 ```
 
-Enable `xdg.mimeApps` so Home Manager writes the default browser entries to `mimeapps.list`.
+On Linux, Home Manager registers Switchyard for HTTP, HTTPS and HTML files through `xdg.mimeApps`. Set `programs.switchyard.setAsDefaultBrowser = false;` to keep your current defaults.
 
-## Options
+On macOS, look for **Switchyard** in **Home Manager Apps** under your user Applications folder. Choose **General → Set as Default** in Switchyard and confirm the change in macOS.
 
-- **`enable`** _(bool, default `false`)_ — Install Switchyard and enable the module.
-- **`package`** _(package, default `switchyard`)_ — The Switchyard derivation to install.
-- **`setAsDefaultBrowser`** _(bool, default `true`)_ — Register Switchyard as the default handler for `x-scheme-handler/http`, `x-scheme-handler/https`, and `text/html` when `xdg.mimeApps.enable` is true.
-- **`settings`** _(TOML, default `{}`)_ — Contents of `~/.config/switchyard/config.toml`. Freeform; any key from Switchyard's `Config` struct is accepted, omitted keys fall back to built-in defaults.
+## Browser extension
 
-## Declarative Configuration
+Install the [extension](/docs/webextension/) separately. To manage its native messaging host on either platform, turn off manual registration first, then add `programs.switchyard.browserIntegration.enable = true;` and rebuild. Home Manager updates the registrations on upgrades and removes them when you disable the option. Flatpak browsers need the [Linux installer](/docs/webextension/#linux) for sandbox permissions.
 
-`settings` is a freeform TOML value — any key Switchyard understands is accepted, and new fields added to Switchyard's `Config` struct work without changes to the module:
+## Declarative configuration
+
+Leave `programs.switchyard.settings` empty to edit your preferences in the app. If you supply settings, Home Manager manages `$XDG_CONFIG_HOME/switchyard/config.toml`. Make changes in your Nix configuration and rebuild to apply them.
+
+This example uses Linux desktop file IDs. On macOS, use bundle identifiers such as `com.apple.Safari` or `com.google.Chrome`.
 
 ```nix
 programs.switchyard.settings = {
-  favorite_browser = "firefox";
+  favorite_browser = "firefox.desktop";
   remove_tracking_parameters = true;
   rules = [
     {
-      name = "work";
-      browser = "chromium";
+      name = "Work";
+      browser = "google-chrome.desktop";
       conditions = [ { type = "domain"; pattern = "corp.example.com"; } ];
     }
   ];
 };
 ```
 
-> **Warning:** Switchyard overwrites `config.toml` on every in-app config change. Edits made through the GUI will be lost on the next `home-manager switch`. Treat `settings` as declarative: pick one source of truth.
-
-See the [configuration reference](/docs/configuration/) for the full schema.
+See the [configuration reference](/docs/configuration/) for more settings.
