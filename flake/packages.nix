@@ -10,9 +10,7 @@
       {
         default = self'.packages.switchyard;
         sw = pkgs.callPackage ../nix/sw.nix {};
-      }
-      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-        # Flatpak/XDG desktop integration installer -- Linux-only concepts.
+
         browser-setup = pkgs.python3Packages.buildPythonApplication {
           pname = "browser-setup";
           version = "dev";
@@ -20,7 +18,8 @@
           pyproject = true;
           build-system = with pkgs.python3.pkgs; [setuptools];
         };
-
+      }
+      // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         # GTK GUI, Linux-only.
         switchyard = pkgs.callPackage ../nix/switchyard.nix {};
       }

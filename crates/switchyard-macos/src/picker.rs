@@ -16,6 +16,7 @@ use objc2_app_kit::{
     NSWindowTitleVisibility,
 };
 use objc2_foundation::{NSObject, NSPoint, NSSize, ns_string};
+use objc2_quartz_core::kCACornerCurveContinuous;
 use std::cell::OnceCell;
 use switchyard_app::picker::Picker as Choices;
 use switchyard_core::Browser;
@@ -117,6 +118,26 @@ define_class!(
     }
 );
 
+fn glass_content(root: &NSView) -> Retained<NSView> {
+    const RADIUS: f64 = 26.;
+    let frame = root.frame();
+    let glass = NSGlassEffectView::initWithFrame(NSGlassEffectView::alloc(root.mtm()), frame);
+    glass.setCornerRadius(RADIUS);
+    glass.setContentView(Some(root));
+
+    // Active glass draws beyond its corners. Clip it before the window server
+    // uses the panel's alpha to draw a second outline below the picker.
+    let clip = view(root.mtm(), frame.size.width, frame.size.height);
+    clip.setWantsLayer(true);
+    if let Some(layer) = clip.layer() {
+        layer.setCornerCurve(unsafe { kCACornerCurveContinuous });
+        layer.setCornerRadius(RADIUS);
+        layer.setMasksToBounds(true);
+    }
+    clip.addSubview(&glass);
+    clip
+}
+
 fn panel(root: &NSView, picker: Picker) -> Retained<LinkPanel> {
     let mtm = root.mtm();
     let frame = root.frame();
@@ -137,10 +158,7 @@ fn panel(root: &NSView, picker: Picker) -> Retained<LinkPanel> {
         panel.setOpaque(false);
         panel.setBackgroundColor(Some(&NSColor::clearColor()));
         panel.setHasShadow(true);
-        let glass = NSGlassEffectView::initWithFrame(NSGlassEffectView::alloc(mtm), frame);
-        glass.setCornerRadius(26.);
-        glass.setContentView(Some(root));
-        panel.setContentView(Some(&glass));
+        panel.setContentView(Some(&glass_content(root)));
     } else {
         panel.setTitleVisibility(NSWindowTitleVisibility::Hidden);
         panel.setTitlebarAppearsTransparent(true);

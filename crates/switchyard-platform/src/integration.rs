@@ -26,7 +26,8 @@ fn write_manifests(support: &Path, host: &Path) -> io::Result<()> {
     for (browser, directory) in [
         ("Chrome", "Google/Chrome"),
         ("Chromium", "Chromium"),
-        ("Firefox", "Mozilla"),
+        ("Firefox and Zen", "Mozilla"),
+        ("Helium", "net.imput.helium"),
         ("Brave", "BraveSoftware/Brave-Browser"),
         ("Edge", "Microsoft Edge"),
         ("Vivaldi", "Vivaldi"),

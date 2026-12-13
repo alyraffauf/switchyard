@@ -12,8 +12,9 @@ switchyard-app = { path = "../switchyard-app" }
 switchyard-platform = { path = "../switchyard-platform" }
 objc2 = "0.6"
 objc2-foundation = "0.3"
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["CALayer", "objc2-core-foundation"] }
 objc2-app-kit = { version = "0.3", default-features = false, features = [
-    "std", "block2", "objc2-core-foundation", "NSAlert", "NSAppearance", "NSApplication", "NSBox",
+    "std", "block2", "objc2-core-foundation", "objc2-quartz-core", "NSAlert", "NSAppearance", "NSApplication", "NSBox",
     "NSButton", "NSButtonCell", "NSCell", "NSColor", "NSControl", "NSEvent",
     "NSFont", "NSGraphics", "NSImage", "NSImageView", "NSMenu", "NSMenuItem",
     "NSOpenPanel", "NSPanel", "NSPasteboard", "NSPopUpButton", "NSResponder",

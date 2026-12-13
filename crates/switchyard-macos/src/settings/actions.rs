@@ -120,7 +120,7 @@ impl Controller {
     pub(crate) fn install_extension(&self) {
         self.ask(
             "Set up the browser extension?",
-            "Move Switchyard to Applications first. This installs native messaging files in your Library for Chrome, Chromium, Firefox, Brave, Edge and Vivaldi.",
+            "Move Switchyard to Applications first. This installs native messaging files in your Library for Chrome, Chromium, Firefox, Zen, Helium, Brave, Edge and Vivaldi.",
             &["Install", "Cancel"],
             |controller, response| {
                 if response == 0 {

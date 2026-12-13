@@ -55,6 +55,8 @@ Move Switchyard to Applications before setting it as your default browser or ins
 - For the browser extension, choose **Advanced → Browser Extension → Set Up**, install the extension and restart your browser. Repeat setup if you move the app.
 - Switchyard and the terminal picker share `~/.config/switchyard/config.toml` (or `$XDG_CONFIG_HOME/switchyard/config.toml`). Browser IDs are macOS bundle identifiers such as `com.apple.Safari`. When importing Linux settings, reselect browsers in rules and preferences.
 
+You can also register the browser extension from a checkout with `bash scripts/install-desktop-integration.sh --install`. The installer finds the bundled host in Applications or Home Manager Apps. Firefox and Zen share the Mozilla registration. Chrome, Chromium, Brave, Edge, Helium and Vivaldi each have their own. Run the same command with `--uninstall` to remove those registrations.
+
 ### Nix Flake
 
 The default package is the GTK app on Linux and the native macOS app on Apple Silicon. Use `#sw` for the terminal picker on either platform.

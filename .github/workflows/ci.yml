@@ -73,6 +73,8 @@ jobs:
         run: just test
       - name: Build and verify Switchyard.app
         run: macos/build.sh
+      - name: Test native messaging with the packaged app
+        run: python3 -B tests/packaging/macos_browser_setup_test.py
       - uses: actions/upload-artifact@v7
         with:
           name: Switchyard-macOS
