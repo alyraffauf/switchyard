@@ -1,139 +1,104 @@
+import sharp from "sharp";
 import { Resvg } from "@resvg/resvg-js";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import satori from "satori";
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const rootDir = join(__dirname, "..");
+const require = createRequire(import.meta.url);
+const file = (path) => new URL(`../${path}`, import.meta.url);
+const image = (path, type = "png") =>
+  `data:image/${type};base64,${readFileSync(file(path)).toString("base64")}`;
+const font = (weight) => ({
+  name: "Inter",
+  weight,
+  data: readFileSync(
+    require.resolve(
+      `@fontsource/inter/files/inter-latin-${weight}-normal.woff`,
+    ),
+  ),
+});
 
-const colors = {
-  primary: "#6ab377",
-  bg: "#0f1410",
-  bgAlt: "#151c17",
-  text: "#e8ebe9",
-  textMuted: "#a0a8a2",
-};
-
-async function loadFont(url) {
-  const response = await fetch(url);
-  if (!response.ok)
-    throw new Error(
-      `Failed to fetch font: ${response.status} ${response.statusText}`,
-    );
-  return response.arrayBuffer();
+function row(style, ...children) {
+  return {
+    type: "div",
+    props: { style: { display: "flex", ...style }, children },
+  };
 }
 
-function element(type, props, ...children) {
-  return { type, props: { ...props, children } };
+function picker(name, width, height, radius, offset) {
+  return {
+    type: "img",
+    props: {
+      src: image(`src/assets/screenshots/${name}.png`),
+      width,
+      height,
+      style: {
+        marginLeft: offset,
+        borderRadius: radius,
+        boxShadow: "0 8px 26px rgba(19, 46, 27, 0.18)",
+      },
+    },
+  };
 }
 
-async function generateOgImage() {
-  const outputPath = join(rootDir, "public/og-image.png");
-  if (existsSync(outputPath)) {
-    console.log("Skipping og-image.png generation (already exists)");
-    return;
-  }
-
-  const [fontRegular, fontBold] = await Promise.all([
-    loadFont(
-      "https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff",
-    ),
-    loadFont(
-      "https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYAZ9hjp-Ek-_EeA.woff",
-    ),
-  ]);
-
-  const iconSrc = `data:image/svg+xml,${encodeURIComponent(
-    readFileSync(join(rootDir, "public/icon.svg"), "utf-8"),
-  )}`;
-
-  const svg = await satori(
-    element(
-      "div",
+const svg = await satori(
+  row(
+    {
+      width: "100%",
+      height: "100%",
+      alignItems: "center",
+      justifyContent: "space-between",
+      padding: "0 72px",
+      letterSpacing: "-0.03em",
+      background: "linear-gradient(125deg, #ffffff 10%, #e3f3e8 100%)",
+      fontFamily: "Inter",
+      color: "#19271e",
+    },
+    row(
+      { flexDirection: "column", width: 478 },
       {
-        style: {
-          height: "100%",
-          width: "100%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          background: `linear-gradient(135deg, ${colors.bg} 0%, ${colors.bgAlt} 100%)`,
-          fontFamily: "Inter",
+        type: "img",
+        props: {
+          src: image("public/icon.svg", "svg+xml"),
+          width: 102,
+          height: 102,
         },
       },
-      element(
-        "div",
+      row(
         {
-          style: {
-            display: "flex",
-            alignItems: "center",
-            gap: "24px",
-            marginBottom: "24px",
-          },
+          fontSize: 79,
+          fontWeight: 700,
+          letterSpacing: "-0.055em",
+          marginTop: 22,
         },
-        element("img", { src: iconSrc, width: 100, height: 100 }),
-        element(
-          "span",
-          {
-            style: {
-              fontSize: 80,
-              fontWeight: 700,
-              color: colors.text,
-              letterSpacing: "-0.02em",
-            },
-          },
-          "Switchyard",
-        ),
+        "Switchyard",
       ),
-      element(
-        "div",
+      row(
         {
-          style: {
-            display: "flex",
-            fontSize: 36,
-            fontWeight: 500,
-            color: colors.textMuted,
-            marginBottom: "32px",
-          },
+          fontSize: 35,
+          lineHeight: 1.32,
+          color: "#455e4c",
+          marginTop: 12,
+          width: 396,
         },
-        "A rules-based browser launcher for Linux.",
-      ),
-      element(
-        "div",
-        {
-          style: {
-            display: "flex",
-            padding: "12px 28px",
-            background: colors.primary,
-            color: "#ffffff",
-            borderRadius: "12px",
-            fontSize: 24,
-            fontWeight: 600,
-          },
-        },
-        "Download Now",
+        "A browser launcher for Linux and macOS.",
       ),
     ),
-    {
-      width: 1200,
-      height: 630,
-      fonts: [
-        { name: "Inter", data: fontRegular, weight: 400, style: "normal" },
-        { name: "Inter", data: fontBold, weight: 700, style: "normal" },
-      ],
-    },
-  );
+    row(
+      { flexDirection: "column", gap: 40 },
+      picker("launcher", 510, 185, 13, 0),
+      picker("macos-launcher", 448, 181, 31, 108),
+    ),
+  ),
+  { width: 1200, height: 630, fonts: [font(400), font(700)] },
+);
 
-  const resvg = new Resvg(svg, { fitTo: { mode: "width", value: 1200 } });
-  const pngBuffer = resvg.render().asPng();
-
-  writeFileSync(outputPath, pngBuffer);
-  console.log("Generated public/og-image.png");
-}
-
-generateOgImage().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+writeFileSync(
+  file("public/og-image.png"),
+  await sharp(
+    new Resvg(svg, { fitTo: { mode: "zoom", value: 3 } }).render().asPng(),
+  )
+    .resize(1200)
+    .png()
+    .toBuffer(),
+);

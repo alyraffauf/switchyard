@@ -9,21 +9,21 @@ Switchyard registers a custom URI scheme that allows links to specify browser pr
 ## Format
 
 ```
-switchyard://open?url=<encoded-url>&browser=<desktop-file-id>[,<desktop-file-id>,...]
+switchyard://open?url=<encoded-url>&browser=<browser-id>[,<browser-id>,...]
 ```
 
 ## Parameters
 
 - **url** (required): The URL to open, percent-encoded.
-- **browser** (optional): A comma-separated list of [desktop file IDs](https://specifications.freedesktop.org/desktop-entry/latest/) in order of preference. Switchyard opens the URL in the first listed browser that is installed. If omitted, standard routing rules apply.
+- **browser** (optional): A comma-separated list of browser IDs in order of preference. Switchyard opens the URL in the first listed browser that is installed. If omitted, standard routing rules apply.
 
-Desktop file IDs match the `.desktop` filename without the extension (e.g. `org.mozilla.firefox`, `com.google.Chrome`).
+On macOS use bundle identifiers such as `com.apple.Safari`. On Linux use [desktop file IDs](https://specifications.freedesktop.org/desktop-entry/latest/) such as `org.mozilla.firefox.desktop`. The `.desktop` suffix is optional in links.
 
 ## Behavior
 
 1. Switchyard looks for each browser in the preference list in order.
 2. The URL opens in the first browser found on the system.
-3. If no listed browser is installed, Switchyard displays the browser launcher, allowing the user to select from installed browsers.
+3. If no listed browser is installed, Switchyard falls back to the usual browser rules and picker settings.
 
 ## Examples
 
@@ -44,3 +44,7 @@ Percent-encoded special characters:
 ```
 switchyard://open?url=https%3A%2F%2Fexample.com%3Ffoo%3Dbar&browser=org.mozilla.firefox
 ```
+
+## Open Settings on macOS
+
+`switchyard://settings/advanced` opens Advanced settings in the Mac app. The [browser extension](/docs/webextension/#macos) uses this link to help you turn on browser list sharing.

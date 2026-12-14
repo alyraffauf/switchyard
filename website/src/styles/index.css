@@ -21,7 +21,10 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -40,6 +43,7 @@ body {
 }
 
 .docs-content {
+  overflow-wrap: anywhere;
   max-width: 800px;
   line-height: 1.75;
 }
@@ -123,4 +127,11 @@ body {
   padding: 0;
   font-size: 0.875rem;
   line-height: 1.6;
+}
+
+.docs-content img {
+  display: block;
+  height: auto;
+  margin: 1.5rem auto;
+  filter: drop-shadow(0 8px 16px rgb(21 44 30 / 14%));
 }

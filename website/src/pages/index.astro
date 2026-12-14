@@ -4,13 +4,19 @@ import { Icon } from "astro-icon/components";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import Logo from "../components/Logo.astro";
-import { Image } from "astro:assets";
+import SeoHead from "../components/SeoHead.astro";
+import Screenshot from "../components/Screenshot.astro";
+import ScreenshotViewer from "../components/ScreenshotViewer.astro";
+import DesktopShots from "../components/DesktopShots.astro";
+import macLauncher from "../assets/screenshots/macos-launcher.png";
+import macRules from "../assets/screenshots/macos-rules.png";
+import macRedirects from "../assets/screenshots/macos-redirects.png";
 import imgLauncher from "../assets/screenshots/launcher.png";
 import imgBrowserRules from "../assets/screenshots/browser-rules.png";
 import imgLinkRedirections from "../assets/screenshots/link-redirections.png";
 import {
   DEV_URL,
-  DONATE_URL,
+  SITE_URL,
   FLATHUB_URL,
   REPO_URL,
   FIREFOX_ADDON_URL,
@@ -18,12 +24,10 @@ import {
 } from "../site";
 import { codeToHtml } from "shiki";
 
-const screenshots = [
-  { src: imgLauncher, alt: "Browser launcher" },
-  { src: imgBrowserRules, alt: "Browser rules panel" },
-  { src: imgLinkRedirections, alt: "Link redirections panel" },
-] as const;
-
+const title = "Switchyard – A browser launcher for Linux and macOS";
+const description =
+  "Choose a browser when you open a link, or set rules to send sites to your favorite browsers. Switchyard runs natively on Linux and macOS.";
+const macGuide = "/docs/using/#macos";
 const heroButtons = [
   {
     href: FLATHUB_URL,
@@ -31,8 +35,8 @@ const heroButtons = [
     icon: "simple-icons:flatpak",
     primary: true,
   },
+  { href: macGuide, label: "macOS", icon: "simple-icons:apple" },
   { href: "/docs/", label: "Docs", icon: "lucide:book-open" },
-  { href: DONATE_URL, label: "Donate", icon: "lucide:heart" },
 ] as const;
 
 const features = [
@@ -40,96 +44,98 @@ const features = [
     icon: "lucide:circle-check",
     title: "Automatic Routing",
     description:
-      "Create rules by domain or regex. Links open in the right browser automatically.",
+      "Open work documents in Chrome and keep personal links in Firefox.",
     href: "/docs/configuration/",
   },
   {
     icon: "lucide:sliders-horizontal",
     title: "Browser Launcher",
     description:
-      "No matching rule? Launch a browser with a quick keystroke or mouse click.",
+      "When no rule matches, choose a browser with a click or a keyboard shortcut.",
   },
   {
     icon: "lucide:shuffle",
     title: "Link Redirections",
     description:
-      "Rewrite URLs before they open. Strip trackers, swap domains, and more.",
+      "Swap domains or remove tracking parameters before a link opens.",
   },
   {
     icon: "lucide:link",
     title: "Custom URLs",
     description:
-      "Encode rules directly with switchyard:// links. Perfect for notes and to-dos.",
+      "Save a switchyard:// link in your notes to open it in a specific browser.",
     href: "/docs/uri-scheme/",
   },
   {
     icon: "lucide:star",
     title: "Favorite Browser",
     description:
-      "Pin your favorite browser to appear first and act as fallback.",
+      "Put your favorite first in the picker or use it whenever no rule matches.",
   },
   {
     icon: "lucide:zap",
-    title: "Fast & Native",
-    description: "A native GNOME app that stays ready and launches instantly.",
+    title: "Native on Both Desktops",
+    description:
+      "The GTK app on Linux and the AppKit app on macOS share the same Rust routing engine.",
   },
 ] as const;
 
-const showcasesRaw = [
+const showcases = [
   {
-    screenshot: screenshots[1],
-    title: "Point-and-Click Setup",
+    title: "Browser rules",
     description:
-      "Create and manage rules with a clean, native interface. No config files required—just point and click.",
+      "Send Google Docs and Drive to Chrome with one rule. Add a separate rule for meeting links if you want to choose a browser every time.",
+    linux: imgBrowserRules,
+    macos: macRules,
+    initial: "linux",
   },
   {
-    screenshot: screenshots[2],
-    title: "Your Links, Your Way",
+    title: "Link redirections",
     description:
-      "Take control of every link you open. Strip tracking parameters and enforce privacy-friendly frontends automatically.",
+      "Prefer the old Reddit layout? Replace reddit.com with old.reddit.com. Switchyard rewrites the address before it checks your browser rules.",
+    linux: imgLinkRedirections,
+    macos: macRedirects,
+    initial: "macos",
   },
-  {
-    code: `[[rules]]
-name = "Video Sites"
+] as const;
+
+const example = await codeToHtml(
+  `[[rules]]
+name = "Work documents"
 logic = "any"
-browser = "brave-browser.desktop"
+browser = "google-chrome.desktop"
 
 [[rules.conditions]]
 type = "domain"
-pattern = "youtube.com"
+pattern = "docs.google.com"
 
 [[rules.conditions]]
 type = "domain"
-pattern = "twitch.tv"`,
-    title: "Plain Text Configuration",
-    description:
-      "Prefer text editors? Define rules in a simple TOML file. Easy to version control, share, and back up.",
-  },
-];
-
-const showcases = showcasesRaw.map((s) =>
-  "code" in s && s.code
-    ? {
-        ...s,
-        codeHtml: codeToHtml(s.code, { lang: "toml", theme: "github-dark" }),
-      }
-    : s,
+pattern = "drive.google.com"`,
+  { lang: "toml", theme: "github-dark" },
 );
 
 const installOptions = [
   {
     icon: "simple-icons:flatpak",
-    title: "Flatpak",
-    description: "Recommended for most users.",
+    title: "Linux",
+    description: "Install the GTK app from Flathub.",
     link: FLATHUB_URL,
     linkText: "View on Flathub",
   },
   {
+    icon: "simple-icons:apple",
+    title: "macOS",
+    description: "Build the native Mac app or install it with Nix.",
+    link: macGuide,
+    linkText: "Installation guide",
+  },
+  {
     icon: "simple-icons:nixos",
     title: "Nix",
-    description: "Run directly or add to your config.",
+    description: "Use the flake or Home Manager on either platform.",
     link: "/docs/home-manager/",
-    linkText: "View in Docs",
+    linkText: "Home Manager guide",
   },
 ] as const;
 
@@ -147,8 +153,6 @@ const extensionOptions = [
     linkText: "Chrome",
   },
 ] as const;
-
-const installBg = "bg-bg";
 ---
 
 <!doctype html>
@@ -156,50 +160,30 @@ const installBg = "bg-bg";
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Switchyard - A Rules-Based Browser Launcher for Linux</title>
-    <meta
-      name="description"
-      content="Switchyard is a rules-based browser launcher for Linux. Automatically open links in the right browser using domain rules, regex patterns, and URL redirections. Free and open source."
-    />
-
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="apple-touch-icon" href="/icon.svg" />
-
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://switchyard.aly.codes/" />
-    <meta
-      property="og:title"
-      content="Switchyard - A Rules-Based Browser Launcher for Linux"
-    />
-    <meta
-      property="og:description"
-      content="Switchyard is a rules-based browser launcher for Linux. Automatically open links in the right browser using domain rules, regex patterns, and URL redirections. Free and open source."
-    />
-    <meta
-      property="og:image"
-      content="https://switchyard.aly.codes/og-image.png"
-    />
-    <meta name="twitter:card" content="summary_large_image" />
-
     <meta name="theme-color" content="#4f895d" />
-    <link rel="canonical" href="https://switchyard.aly.codes/" />
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify({
+    <SeoHead
+      title={title}
+      description={description}
+      canonicalUrl={`${SITE_URL}/`}
+      structuredData={{
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
         name: "Switchyard",
-        operatingSystem: "Linux",
+        operatingSystem: ["Linux", "macOS"],
         applicationCategory: "UtilitiesApplication",
-        description:
-          "A rules-based browser launcher for Linux. Automatically open links in the right browser using domain rules, regex patterns, and URL redirections.",
-        url: "https://switchyard.aly.codes",
-        downloadUrl: FLATHUB_URL,
+        description,
+        url: SITE_URL,
+        downloadUrl: [FLATHUB_URL, `${SITE_URL}${macGuide}`],
+        screenshot: [imgLauncher.src, macLauncher.src].map(
+          (src) => new URL(src, SITE_URL).href,
+        ),
         license: "https://www.gnu.org/licenses/gpl-3.0.html",
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
         author: { "@type": "Person", name: "Aly Raffauf", url: DEV_URL },
-      })}
-    ></script>
+      }}
+    />
   </head>
   <body>
     <SiteHeader
@@ -214,233 +198,217 @@ const installBg = "bg-bg";
       ]}
     />
 
-    <!-- Hero -->
-    <section class="min-h-screen flex items-center bg-gradient-to-br from-bg to-bg-alt relative overflow-hidden">
-      <div class="absolute -top-1/2 -right-1/5 w-4/5 h-[200%] hero-bg-glow pointer-events-none"></div>
+    <main>
+      <!-- Hero -->
+      <section class="min-h-[min(90svh,800px)] flex items-center bg-gradient-to-br from-bg to-bg-alt relative overflow-hidden">
+        <div class="absolute -top-1/2 -right-1/5 w-4/5 h-[200%] hero-bg-glow pointer-events-none"></div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-16 items-center max-w-[1200px] mx-auto px-4 md:px-8 py-8 md:py-16 relative z-10">
-        <div class="contents md:block text-center md:text-left">
-          <div class="flex items-center gap-3 md:gap-4 justify-center md:justify-start mb-4 order-1">
-            <Logo class="w-14 h-14 md:w-[72px] md:h-[72px] shrink-0" />
-            <h1 class="text-3xl md:text-[3.5rem] font-bold leading-tight tracking-tight bg-gradient-to-br from-text to-text-muted bg-clip-text text-transparent">
-              Switchyard
-            </h1>
-          </div>
-          <p class="text-lg md:text-xl text-text-muted font-medium mb-4 order-3">
-            A rules-based browser launcher for Linux.
-          </p>
-          <p class="text-base md:text-lg text-text-muted leading-relaxed mb-4 max-w-[480px] mx-auto md:mx-0 order-4">
-            Automatically route and rewrite every link you open.
-          </p>
-          <a
-            href="https://github.com/alyraffauf/switchyard"
-            class="inline-block px-3 py-2 md:px-4 md:py-2 bg-primary/10 text-primary rounded-full text-sm font-semibold mb-4 md:mb-8 order-5 transition-colors duration-200 hover:bg-primary/20"
-          >
-            100% Free & Open Source
-          </a>
-          <div class="flex flex-col md:flex-row gap-3 md:gap-4 items-center md:items-start justify-center md:justify-start order-6">
-            {heroButtons.map((btn) => (
-              <a
-                href={btn.href}
-                class={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-semibold text-base transition-all duration-200 w-full md:w-auto max-w-[260px] justify-center focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
-                  btn.primary
-                    ? "bg-primary text-white shadow-primary hover:bg-primary-light hover:-translate-y-0.5 hover:shadow-primary-hover"
-                    : "bg-transparent text-text border-2 border-border hover:border-primary hover:text-primary"
-                }`}
-              >
-                {btn.icon && <Icon name={btn.icon} class="w-5 h-5" />}
-                {btn.label}
-              </a>
-            ))}
-          </div>
-        </div>
-        <div class="order-2 md:order-none">
-          <Image
-            src={screenshots[0].src}
-            alt={screenshots[0].alt}
-            data-lightbox="true"
-            role="button"
-            tabindex="0"
-            loading="eager"
-            class="w-full max-w-[280px] md:max-w-[480px] h-auto rounded-xl md:rounded-2xl shadow-lg border border-border cursor-pointer transition-transform duration-300 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 mx-auto"
-          />
-        </div>
-      </div>
-    </section>
-
-    <!-- Features -->
-    <section class="py-12 md:py-20 bg-bg">
-      <div class="max-w-[1100px] mx-auto px-4 md:px-8">
-        <h2 class="text-2xl md:text-3xl font-bold text-center mb-8 md:mb-10 tracking-tight">
-          Key Features
-        </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10 max-w-[400px] md:max-w-none mx-auto">
-          {features.map((feature) => {
-            const FeatureCard = feature.href ? "a" : "div";
-
-            return (
-              <FeatureCard
-                href={feature.href}
-                class:list={[
-                  "block text-center p-4 md:p-8 rounded-xl transition-colors",
-                  feature.href &&
-                    "group hover:bg-bg-alt focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2",
-                ]}
-              >
-                <div class="w-11 h-11 md:w-12 md:h-12 mx-auto mb-4 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center text-white">
-                  <Icon name={feature.icon} class="w-5 h-5 md:w-6 md:h-6" />
-                </div>
-                <h3 class="text-base md:text-lg font-bold mb-2 group-hover:text-primary transition-colors">
-                  {feature.title}
-                </h3>
-                <p class="text-text-muted text-sm leading-relaxed">
-                  {feature.description}
-                </p>
-              </FeatureCard>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    <!-- Showcases -->
-    {showcases.map((showcase, index) => (
-      <section
-        class={`py-12 md:py-20 ${index % 2 === 0 ? "bg-bg-alt" : "bg-bg"}`}
-      >
-        <div class="grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-6 md:gap-16 items-center max-w-[1200px] mx-auto px-4 md:px-8">
-          {showcase.screenshot && (
-            <Image
-              src={showcase.screenshot.src}
-              alt={showcase.screenshot.alt}
-              loading="lazy"
-              data-lightbox="true"
-              role="button"
-              tabindex="0"
-              class="w-full max-w-[600px] h-auto rounded-xl md:rounded-2xl border border-border shadow-lg cursor-pointer transition-transform duration-300 hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 mx-auto order-first md:order-none"
-            />
-          )}
-          {"codeHtml" in showcase && showcase.codeHtml && (
-            <div
-              class="rounded-xl overflow-x-auto shadow-default border border-border text-left text-xs md:text-sm [&_pre]:bg-bg-alt [&_pre]:px-4 [&_pre]:py-3 md:[&_pre]:px-5 md:[&_pre]:py-4 [&_pre]:m-0 [&_code]:font-mono [&_code]:leading-relaxed"
-              set:html={showcase.codeHtml}
-            />
-          )}
-          <div
-            class:list={[
-              "text-center md:text-left",
-              { "md:order-first": index % 2 !== 0 },
-              { "text-left": "codeHtml" in showcase },
-            ]}
-          >
-            <h2 class="text-xl md:text-2xl font-bold mb-4 tracking-tight">
-              {showcase.title}
-            </h2>
-            <p class="text-text-muted text-base leading-relaxed max-w-[400px] mx-auto md:mx-0">
-              {showcase.description}
-            </p>
-          </div>
-        </div>
-      </section>
-    ))}
-
-    <!-- Installation -->
-    <section class={`py-12 md:py-20 ${installBg}`} id="install">
-      <div class="max-w-[1100px] mx-auto px-4 md:px-8">
-        <h2 class="text-2xl md:text-3xl font-bold text-center mb-8 md:mb-10 tracking-tight">
-          Get Started
-        </h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-[400px] md:max-w-[900px] mx-auto">
-          {installOptions.map((option) => (
-            <div class="bg-bg p-5 md:p-8 rounded-2xl border border-border transition-all duration-300 hover:shadow-default hover:-translate-y-0.5">
-              <div class="flex items-center gap-3 mb-4">
-                <div class="w-8 h-8 md:w-9 md:h-9 shrink-0 text-primary">
-                  <Icon name={option.icon} class="w-full h-full" />
-                </div>
-                <h3 class="text-base md:text-lg font-bold">{option.title}</h3>
-              </div>
-              <p class="text-text-muted text-sm mb-4">{option.description}</p>
-              <a
-                href={option.link}
-                class="block bg-primary text-white px-4 py-3 rounded-xl text-sm font-semibold text-center transition-colors duration-200 hover:bg-primary-light hover:text-white focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-              >
-                {option.linkText}
-              </a>
+        <div class="grid w-full grid-cols-1 md:grid-cols-2 gap-5 md:gap-12 items-center max-w-[1200px] mx-auto px-4 md:px-8 py-8 md:py-16 relative z-10">
+          <div class="contents md:block text-center md:text-left">
+            <div class="flex items-center gap-3 md:gap-4 justify-center md:justify-start mb-4 order-1">
+              <Logo class="w-14 h-14 md:w-[72px] md:h-[72px] shrink-0" />
+              <h1 class="text-3xl md:text-[clamp(2.5rem,4.6vw,3.5rem)] font-bold leading-tight tracking-tight bg-gradient-to-br from-text to-text-muted bg-clip-text text-transparent">
+                Switchyard
+              </h1>
             </div>
-          ))}
-          <div class="bg-bg p-5 md:p-8 rounded-2xl border border-border transition-all duration-300 hover:shadow-default hover:-translate-y-0.5">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-8 h-8 md:w-9 md:h-9 shrink-0 text-primary">
-                <Icon name="lucide:app-window" class="w-full h-full" />
-              </div>
-              <h3 class="text-base md:text-lg font-bold">
-                <a
-                  href="/docs/webextension/"
-                  class="transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
-                >
-                  Browser Extension
-                </a>
-              </h3>
-            </div>
-            <p class="text-text-muted text-sm mb-4">
-              Open in Switchyard with one click.
+            <p class="text-lg md:text-xl text-text-muted font-medium md:mb-4 order-3 text-balance">
+              A rules-based browser launcher for Linux and macOS.
             </p>
-            <div class="grid grid-cols-2 gap-3">
-              {extensionOptions.map((option) => (
+            <p class="text-base md:text-lg text-text-muted leading-relaxed md:mb-4 text-pretty max-w-[480px] mx-auto md:mx-0 order-4">
+              Choose a browser when you open a link, or set rules to send each
+              site to the right browser automatically.
+            </p>
+            <a
+              href={REPO_URL}
+              class="inline-block px-3 py-2 md:px-4 md:py-2 bg-primary/10 text-primary-dark justify-self-center rounded-full text-sm font-semibold md:mb-8 order-5 transition-colors duration-200 hover:bg-primary/20"
+            >
+              Free &amp; open source
+            </a>
+            <div class="flex flex-wrap gap-2 md:gap-3 items-center justify-center md:justify-start order-6">
+              {heroButtons.map((btn) => (
                 <a
-                  href={option.link}
-                  class="inline-flex items-center justify-center gap-2 bg-primary text-white px-3 py-2.5 rounded-xl text-sm font-semibold text-center transition-colors duration-200 hover:bg-primary-light hover:text-white focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  href={btn.href}
+                  class={`inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 lg:px-5 py-3 rounded-xl font-semibold text-sm lg:text-base transition-all duration-200 justify-center focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2 ${
+                    "primary" in btn && btn.primary
+                      ? "bg-primary-dark text-white shadow-primary hover:bg-primary hover:-translate-y-0.5 hover:shadow-primary-hover"
+                      : "bg-transparent text-text border-2 border-border hover:border-primary hover:text-primary"
+                  }`}
                 >
-                  <Icon name={option.icon} class="w-4 h-4" />
-                  {option.linkText}
+                  {btn.icon && <Icon name={btn.icon} class="w-5 h-5" />}
+                  {btn.label}
                 </a>
               ))}
             </div>
           </div>
+          <div class="order-2 md:order-none grid gap-6 md:gap-9 w-full max-w-[540px] mx-auto py-3">
+            <div class="w-[88%]">
+              <Screenshot
+                linux
+                src={imgLauncher}
+                alt="Switchyard on Linux offering Firefox, Google Chrome and Helium for wikipedia.org"
+                eager
+              />
+            </div>
+            <div class="w-[77%] justify-self-end">
+              <Screenshot
+                src={macLauncher}
+                alt="Switchyard on macOS offering Safari, Google Chrome and Zen for wikipedia.org"
+                eager
+              />
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
+      <!-- Features -->
+      <section class="py-12 md:py-20 bg-bg">
+        <div class="max-w-[1100px] mx-auto px-4 md:px-8">
+          <h2 class="text-2xl md:text-3xl font-bold text-center mb-8 md:mb-10 tracking-tight">
+            Key Features
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-10 max-w-[400px] md:max-w-none mx-auto">
+            {features.map((feature) => {
+              const FeatureCard = feature.href ? "a" : "div";
+
+              return (
+                <FeatureCard
+                  href={feature.href}
+                  class:list={[
+                    "block text-center p-4 md:p-8 rounded-xl transition-colors",
+                    feature.href &&
+                      "group hover:bg-bg-alt focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2",
+                  ]}
+                >
+                  <div class="w-11 h-11 md:w-12 md:h-12 mx-auto mb-4 bg-gradient-to-br from-primary to-primary-dark rounded-xl flex items-center justify-center text-white">
+                    <Icon name={feature.icon} class="w-5 h-5 md:w-6 md:h-6" />
+                  </div>
+                  <h3 class="text-base md:text-lg font-bold mb-2 group-hover:text-primary transition-colors">
+                    {feature.title}
+                  </h3>
+                  <p class="text-text-muted text-sm leading-relaxed">
+                    {feature.description}
+                  </p>
+                </FeatureCard>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {showcases.map((showcase, index) => (
+        <section class:list={["py-14 md:py-20", index === 0 && "bg-bg-alt"]}>
+          <div
+            class="grid gap-8 md:gap-16 items-center max-w-[1200px] mx-auto px-4 md:px-8"
+            class:list={[
+              index === 0
+                ? "md:grid-cols-[1.25fr_1fr]"
+                : "md:grid-cols-[1fr_1.25fr]",
+            ]}
+          >
+            <div
+              class:list={[
+                "text-center md:text-left",
+                index === 0 && "md:order-last",
+              ]}
+            >
+              <h2 class="text-xl md:text-2xl font-bold mb-4 tracking-tight">
+                {showcase.title}
+              </h2>
+              <p class="text-text-muted leading-relaxed max-w-[400px] mx-auto md:mx-0">
+                {showcase.description}
+              </p>
+            </div>
+            <DesktopShots {...showcase} />
+          </div>
+        </section>
+      ))}
+      <section class="py-12 md:py-20 bg-bg-alt">
+        <div class="grid md:grid-cols-2 gap-8 md:gap-16 items-center max-w-[1200px] mx-auto px-4 md:px-8">
+          <div class="text-center md:text-left md:order-last">
+            <h2 class="text-xl md:text-2xl font-bold mb-4 tracking-tight">
+              Plain text configuration
+            </h2>
+            <p class="text-text-muted leading-relaxed max-w-[420px] mx-auto md:mx-0">
+              The desktop apps and the{" "}
+              <a class="text-primary-dark underline" href="/docs/tui/">
+                terminal picker
+              </a>{" "}
+              read the same TOML file. This rule opens work documents in Chrome
+              on Linux. On macOS, use <code>com.google.Chrome</code> for the
+              browser.
+            </p>
+            <a
+              href="/docs/configuration/"
+              class="inline-block font-semibold text-primary-dark mt-4 hover:underline"
+            >
+              Configuration guide
+            </a>
+          </div>
+          <div
+            class="min-w-0 rounded-xl overflow-x-auto shadow-default text-left text-xs md:text-sm [&_pre]:px-5 [&_pre]:py-4 [&_code]:font-mono [&_code]:leading-relaxed"
+            set:html={example}
+          />
+        </div>
+      </section>
+
+      <!-- Installation -->
+      <section class="py-12 md:py-20" id="install">
+        <div class="max-w-[1100px] mx-auto px-4 md:px-8">
+          <h2 class="text-2xl md:text-3xl font-bold text-center mb-8 md:mb-10 tracking-tight">
+            Get Started
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-[400px] sm:max-w-none mx-auto">
+            {installOptions.map((option) => (
+              <div class="bg-bg p-5 flex flex-col rounded-2xl border border-border transition-all duration-300 hover:shadow-default hover:-translate-y-0.5">
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-8 h-8 md:w-9 md:h-9 shrink-0 text-primary">
+                    <Icon name={option.icon} class="w-full h-full" />
+                  </div>
+                  <h3 class="text-base md:text-lg font-bold">{option.title}</h3>
+                </div>
+                <p class="text-text-muted text-sm mb-4">{option.description}</p>
+                <a
+                  href={option.link}
+                  class="block mt-auto bg-primary-dark text-white px-4 py-3 rounded-xl text-sm font-semibold text-center transition-colors duration-200 hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                >
+                  {option.linkText}
+                </a>
+              </div>
+            ))}
+            <div class="bg-bg p-5 flex flex-col rounded-2xl border border-border transition-all duration-300 hover:shadow-default hover:-translate-y-0.5">
+              <div class="flex items-center gap-3 mb-4">
+                <div class="w-8 h-8 md:w-9 md:h-9 shrink-0 text-primary">
+                  <Icon name="lucide:app-window" class="w-full h-full" />
+                </div>
+                <h3 class="text-base md:text-lg font-bold">
+                  <a
+                    href="/docs/webextension/"
+                    class="transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  >
+                    Browser Extension
+                  </a>
+                </h3>
+              </div>
+              <p class="text-text-muted text-sm mb-4">
+                Open in Switchyard with one click.
+              </p>
+              <div class="grid grid-cols-2 gap-2 mt-auto">
+                {extensionOptions.map((option) => (
+                  <a
+                    href={option.link}
+                    class="inline-flex items-center justify-center gap-1 bg-primary-dark text-white px-1 py-3 rounded-xl text-sm font-semibold text-center transition-colors duration-200 hover:bg-primary hover:text-white focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2"
+                  >
+                    <Icon name={option.icon} class="w-4 h-4" />
+                    {option.linkText}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
     <SiteFooter />
-
-    <script is:inline>
-      function closeLightbox() {
-        document.querySelector('[role="dialog"]')?.remove();
-      }
-
-      function openLightbox(src, alt) {
-        const overlay = document.createElement("div");
-        overlay.className =
-          "fixed inset-0 bg-black/90 flex items-center justify-center z-[1000] cursor-pointer backdrop-blur-sm";
-        overlay.setAttribute("role", "dialog");
-        overlay.setAttribute("aria-modal", "true");
-        overlay.setAttribute("aria-label", "Image preview");
-        const img = document.createElement("img");
-        img.src = src;
-        img.alt = alt;
-        img.className =
-          "max-w-[90vw] max-h-[85vh] md:max-h-[90vh] rounded-lg md:rounded-xl shadow-lg";
-        img.addEventListener("click", (e) => e.stopPropagation());
-        overlay.appendChild(img);
-        overlay.addEventListener("click", closeLightbox);
-        document.body.appendChild(overlay);
-      }
-
-      document.addEventListener("click", (e) => {
-        const img = e.target.closest("[data-lightbox]");
-        if (!img) return;
-        openLightbox(img.src, img.alt);
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          closeLightbox();
-          return;
-        }
-        if (e.key !== "Enter") return;
-        const img = e.target.closest("[data-lightbox]");
-        if (!img) return;
-        openLightbox(img.src, img.alt);
-      });
-    </script>
+    <ScreenshotViewer />
   </body>
 </html>

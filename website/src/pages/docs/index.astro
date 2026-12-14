@@ -13,7 +13,7 @@ const docs = (await getCollection("docs")).sort(
 );
 const pageTitle = "Switchyard Docs";
 const pageDescription =
-  "Guides for browser rules, URL redirections, custom URI links, the browser extension, and more.";
+  "Install Switchyard on Linux or macOS, set up browser rules and redirects, and connect the browser extension.";
 const canonicalUrl = `${SITE_URL}/docs/`;
 const structuredData = {
   "@context": "https://schema.org",
@@ -56,8 +56,7 @@ const structuredData = {
         </h1>
       </div>
       <p class="text-text-muted text-base mb-8 md:mb-10 max-w-[560px]">
-        Guides for browser rules, URL redirections, custom URI links, the
-        browser extension, and more.
+        {pageDescription}
       </p>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">

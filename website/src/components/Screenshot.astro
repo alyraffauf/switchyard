@@ -1,0 +1,55 @@
+---
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  eager?: boolean;
+  linux?: boolean;
+}
+const { src, alt, eager = false, linux = false } = Astro.props;
+// GTK draws a 15-point corner at 2×. Scale the clip with the window.
+const corner = linux
+  ? `${3000 / src.width}% / ${3000 / src.height}%`
+  : undefined;
+---
+
+<button
+  type="button"
+  class="capture"
+  data-lightbox
+  aria-label={`Enlarge screenshot. ${alt}`}
+  aria-haspopup="dialog"
+>
+  <img
+    src={src.src}
+    width={src.width}
+    height={src.height}
+    alt={alt}
+    loading={eager ? "eager" : "lazy"}
+    style={{ borderRadius: corner }}
+  />
+</button>
+
+<style>
+  .capture {
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+    border-radius: 1rem;
+  }
+
+  .capture img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 2px 4px rgb(0 0 0 / 10%))
+      drop-shadow(0 14px 20px rgb(21 44 30 / 14%));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .capture img {
+      transition: transform 200ms ease;
+    }
+    .capture:hover img {
+      transform: scale(1.015);
+    }
+  }
+</style>

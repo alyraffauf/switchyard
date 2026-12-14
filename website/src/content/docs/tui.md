@@ -3,28 +3,33 @@ title: Terminal User Interface
 description: Guide to the experimental terminal user interface for Switchyard.
 ---
 
-Switchyard has an experimental terminal user interface (TUI) available on both Linux and macOS. It works more or less as the Adwaita GUI does, but from your terminal, with the limtiations that entails.
+Switchyard has an experimental terminal user interface (TUI) available on both Linux and macOS.
 
-![Switchyard TUI](../../assets/screenshots/swtui.png)
+![The sw terminal picker with Firefox selected in GNOME Console](../../assets/screenshots/swtui.png)
 
-The TUI was built for internal testing and porting to macOS, but is feature-complete and uses the same backend that the GUI does. You can use it to launch links, including `switchyard://` URLs, from your terminal or from a scripting language of your choice.
+The terminal picker shares the desktop apps’ browser discovery, configuration, and link routing. You can use it to launch links, including `switchyard://` URLs, from your terminal or from a scripting language of your choice.
 
 ## Usage
 
-Clone the [repo](https://github.com/alyraffauf/switchyard), then build the TUI binary from the `cmd/sw` directory:
+Clone the [repo](https://github.com/alyraffauf/switchyard), then run the picker from the repository root with Rust 1.92 or later.
 
 ```bash
-go run ./cmd/sw
+cargo run --locked -p sw
 ```
 
-Or, just use Nix:
+You can also use Nix.
 
 ```bash
-nix run .#sw
+nix run github:alyraffauf/switchyard#sw -- https://wikipedia.org
 ```
 
-You may pass your URL as a command line argument:
+To install `sw` and open a URL, run the following commands.
 
 ```bash
+cargo install --locked --path crates/sw
 sw https://switchyard.aly.codes
 ```
+
+## Keyboard controls
+
+Use **↑** and **↓** or **k** and **j** to move between browsers. Press **Enter** to launch, **→** to see available browser actions, **/** to edit the address, or **q** to quit.
