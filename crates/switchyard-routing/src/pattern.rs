@@ -14,7 +14,7 @@ static TOKENS: LazyLock<Regex> = LazyLock::new(|| {
         r"\\Q(?s:.*?)(?:\\E|\z)",         // Quoted text, possibly to end of input.
         r"|\\[pP]\{\^[^}]*\}",
         r"|\\[pP](?:\{[^}]*\}|[A-Za-z])", // Braces in Unicode property escapes.
-        r"|\\x\{[0-9A-Fa-f]+\}|\\[0-7]{1,3}|\\(?s:.)", // Other escapes.
+        r"|\\x\{[0-9A-Fa-f]+\}|\\x[0-9A-Fa-f]{2}|\\[0-7]{1,3}|\\(?s:.)", // Other escapes.
         r"|\(\?P?<(?:[A-Za-z0-9_]+>)?",   // Named capture or invalid name prefix.
         r"|\(\?[imsUxuR-]+|\[|\]",        // Flags and classes.
         r"|\{(?:0|[1-9][0-9]*)(?:,(?:0|[1-9][0-9]*)?)?\}\??|[+*?]\??|\{",
@@ -54,7 +54,7 @@ fn translate(pattern: &str) -> Result<String, Error> {
             write!(result, "(?P<g{}_{}>", token.start(), name).unwrap();
             continue;
         }
-        if in_class && (text.starts_with(r"\p") || text.starts_with(r"\P")) {
+        if in_class && is_class_atom_escape(text, range_end, token.start()) {
             class_atom = position;
         }
         if text.starts_with(r"\p{^") || text.starts_with(r"\P{^") {
@@ -131,6 +131,12 @@ fn translate(pattern: &str) -> Result<String, Error> {
         }
     }
     Ok(result)
+}
+
+fn is_class_atom_escape(text: &str, range_end: Option<usize>, start: usize) -> bool {
+    text.starts_with(r"\p")
+        || text.starts_with(r"\P")
+        || (range_end == Some(start) && text.starts_with('\\'))
 }
 
 fn translate_escape(text: &str) -> &str {

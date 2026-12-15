@@ -420,6 +420,9 @@ fn re2_classes_match_literal_brackets_and_set_operators() {
         (r"^[a~~b]+$", "a~b"),
         (r"^[--a]+$", "09A"),
         (r"^[a-z--b]+$", "0az"),
+        (r"^[a-\x{7a}--b]+$", "0az"),
+        (r"^[a-\x7a--b]+$", "0az"),
+        (r"^[a-\172--b]+$", "0az"),
         (r"^[[:digit:][&]+$", "[123&"),
         (r"^[]a[]+$", "[]a"),
     ] {
