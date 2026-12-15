@@ -58,6 +58,23 @@ jobs:
           name: coverage-report
           path: target/coverage.lcov
 
+  proptest:
+    name: "Property tests"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: extractions/setup-just@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run property tests with expanded case coverage
+        env:
+          PROPTEST_CASE_COUNT: ${{ github.event_name == 'pull_request' && '2048' || '4096' }}
+        run: |
+          just proptest "$PROPTEST_CASE_COUNT"
+          {
+            echo "## Property Test Summary"
+            echo "Ran all workspace property test suites with \`PROPTEST_CASES=$PROPTEST_CASE_COUNT\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
   build-macos:
     name: "Build macOS app"
     runs-on: macos-26
@@ -71,6 +88,8 @@ jobs:
         run: just lint
       - name: Test AppKit and the shared core
         run: just test
+      - name: Run macOS property tests with expanded case coverage
+        run: just proptest 2048
       - name: Build and verify Switchyard.app
         run: macos/build.sh
       - name: Test native messaging with the packaged app
@@ -170,7 +189,8 @@ jobs:
   publish-github:
     name: "Publish GitHub Release"
     if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.publish)
-    needs: [build-flatpak, build-macos, test, publish-amo, publish-cws]
+    needs:
+      [build-flatpak, build-macos, test, proptest, publish-amo, publish-cws]
     runs-on: ubuntu-latest
     permissions:
       contents: write

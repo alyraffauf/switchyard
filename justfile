@@ -74,6 +74,26 @@ lint:
 test:
     cargo test --workspace --locked
 
+# Run property tests with expanded case coverage
+proptest cases='2048':
+    #!/usr/bin/env bash
+    set -euo pipefail
+    crates=(switchyard-routing switchyard-core switchyard-app switchyard-platform sw)
+    for crate in "${crates[@]}"; do
+        count="$(cargo test --locked -p "$crate" proptests -- --list | grep -c ': test$' || true)"
+        if [ "$count" -eq 0 ]; then
+            echo "error: expected property tests in ${crate}, found 0" >&2
+            exit 1
+        fi
+    done
+    PROPTEST_CASES="{{cases}}" cargo test --locked \
+        -p switchyard-routing \
+        -p switchyard-core \
+        -p switchyard-app \
+        -p switchyard-platform \
+        -p sw \
+        proptests
+
 # Run tests with coverage report
 test-coverage:
     @echo "Running tests with coverage..."
@@ -168,6 +188,7 @@ release version:
     fi
 
     just test
+    just proptest
 
     sed -i -E "s/^version = .*/version = \"${version}\"/" Cargo.toml
     cargo update --offline --workspace
