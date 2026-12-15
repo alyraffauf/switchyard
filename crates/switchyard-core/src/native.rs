@@ -29,7 +29,7 @@ pub fn run(installed: impl FnOnce() -> Vec<Browser>) {
     let _ = exchange(io::stdin().lock(), io::stdout().lock(), installed);
 }
 
-fn exchange(
+pub(crate) fn exchange(
     mut input: impl Read,
     mut output: impl Write,
     installed: impl FnOnce() -> Vec<Browser>,

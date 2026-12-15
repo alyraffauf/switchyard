@@ -18,6 +18,9 @@ pub mod integration;
 #[cfg(target_os = "macos")]
 pub use browsers::installed;
 
+#[cfg(test)]
+mod proptests;
+
 use std::cell::LazyCell;
 use switchyard_core::{Browser, Route, config::Config, route};
 

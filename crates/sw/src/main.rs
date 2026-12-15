@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 mod picker;
+#[cfg(test)]
+mod proptests;
 mod view;
 
 use std::io;

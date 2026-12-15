@@ -14,7 +14,7 @@ pub(super) fn preferences() -> Vec<String> {
         .map_or_else(Vec::new, |value| candidates(&value))
 }
 
-pub(super) fn candidates(preferred: &str) -> Vec<String> {
+pub(crate) fn candidates(preferred: &str) -> Vec<String> {
     let mut locales = Vec::new();
     for value in preferred.split(':').map(str::trim) {
         let (base, modifier) = value.split_once('@').unwrap_or((value, ""));
@@ -38,7 +38,7 @@ pub(super) fn candidates(preferred: &str) -> Vec<String> {
     locales
 }
 
-pub(super) fn unescape(value: &str) -> String {
+pub(crate) fn unescape(value: &str) -> String {
     let mut text = String::with_capacity(value.len());
     let mut chars = value.chars();
     while let Some(ch) = chars.next() {

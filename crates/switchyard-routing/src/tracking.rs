@@ -9,7 +9,7 @@ use super::urls::{UrlParts, decode_query, query_field};
 static RULES: LazyLock<Vec<Filter>> =
     LazyLock::new(|| parse_rules(include_str!("../data/adguard_filter.txt")));
 
-struct Filter {
+pub(super) struct Filter {
     exception: bool,
     url: Option<Regex>,
     parameter: Parameter,
@@ -71,7 +71,7 @@ impl Filter {
     }
 }
 
-fn parse_rules(text: &str) -> Vec<Filter> {
+pub(super) fn parse_rules(text: &str) -> Vec<Filter> {
     text.lines().filter_map(Filter::parse).collect()
 }
 
@@ -92,7 +92,7 @@ fn remove_field(field: &str, raw_url: &str, rules: &[Filter]) -> bool {
     remove
 }
 
-fn filter(raw_url: &str, rules: &[Filter]) -> String {
+pub(super) fn filter(raw_url: &str, rules: &[Filter]) -> String {
     let Some(mut url) = UrlParts::parse(raw_url) else {
         return raw_url.into();
     };

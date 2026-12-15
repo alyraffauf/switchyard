@@ -10,7 +10,7 @@ pub use switchyard_core::{Action, Browser};
 
 // Desktop entries that only support D-Bus activation have no command for
 // Switchyard to run. A URL placeholder on its own isn't a command either.
-pub(super) fn has_command(exec: &str) -> bool {
+pub(crate) fn has_command(exec: &str) -> bool {
     !expand_exec(exec, "").trim().is_empty()
 }
 
@@ -31,7 +31,12 @@ pub fn launch(exec: &str, url: &str, token: &str, in_flatpak: bool) -> io::Resul
     Ok(())
 }
 
-fn build_command(exec: &str, url: &str, token: &str, in_flatpak: bool) -> io::Result<Command> {
+pub(crate) fn build_command(
+    exec: &str,
+    url: &str,
+    token: &str,
+    in_flatpak: bool,
+) -> io::Result<Command> {
     if !has_command(exec) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -59,7 +64,7 @@ fn build_command(exec: &str, url: &str, token: &str, in_flatpak: bool) -> io::Re
     Ok(command)
 }
 
-fn expand_exec(exec: &str, url: &str) -> String {
+pub(crate) fn expand_exec(exec: &str, url: &str) -> String {
     // An empty argument would cause some browsers to open file:///.
     let argument = if url.is_empty() {
         String::new()

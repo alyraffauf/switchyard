@@ -2,6 +2,7 @@
 
 use super::*;
 
+mod proptests;
 mod redirections;
 
 #[test]

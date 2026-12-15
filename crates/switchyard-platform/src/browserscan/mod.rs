@@ -12,7 +12,7 @@ use walkdir::WalkDir;
 
 use crate::browser::{Action, Browser, has_command};
 
-mod locale;
+pub(crate) mod locale;
 
 fn is_self(id: &str) -> bool {
     id.is_empty() || id.starts_with("io.github.alyraffauf.Switchyard")
@@ -47,6 +47,19 @@ impl Default for Scanner {
 }
 
 impl Scanner {
+    #[cfg(test)]
+    pub(crate) fn for_test(
+        directories: Vec<PathBuf>,
+        locales: Vec<String>,
+        include_no_display: bool,
+    ) -> Self {
+        Self {
+            include_no_display,
+            directories,
+            locales,
+        }
+    }
+
     // A nested path and a flat filename can map to the same ID. Pick the
     // first path before parsing so even hidden or invalid entries shadow later ones.
     fn entries(&self) -> impl Iterator<Item = (String, PathBuf)> + '_ {
@@ -162,14 +175,14 @@ fn desktop_files(directory: &Path) -> impl Iterator<Item = (String, PathBuf)> + 
         })
 }
 
-struct Section<'a> {
+pub(crate) struct Section<'a> {
     name: &'a str,
     keys: Vec<(&'a str, &'a str)>,
 }
 
 // Keep section order for action menus. Some desktop files provide actions
 // without listing them in the Desktop Entry's Actions key.
-fn parse_sections(contents: &str) -> Vec<Section<'_>> {
+pub(crate) fn parse_sections(contents: &str) -> Vec<Section<'_>> {
     let mut sections = Vec::new();
     for line in contents.lines().map(str::trim) {
         if line.starts_with(['#', ';']) {

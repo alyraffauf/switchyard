@@ -120,7 +120,7 @@ pub enum DefaultBrowser {
 }
 
 impl DefaultBrowser {
-    fn from_handlers(https: Option<String>, http: Option<String>) -> Self {
+    pub(crate) fn from_handlers(https: Option<String>, http: Option<String>) -> Self {
         match (https, http) {
             (Some(secure), Some(plain)) if secure != plain => Self::Split,
             (Some(id), Some(_)) if id == APP_ID => Self::Switchyard,

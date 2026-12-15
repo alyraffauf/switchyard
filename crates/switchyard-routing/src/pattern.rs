@@ -292,4 +292,9 @@ impl Cache {
             self.entries.retain(|_, (_, used)| std::mem::take(used));
         }
     }
+
+    #[cfg(test)]
+    pub(super) fn len(&self) -> usize {
+        self.entries.len()
+    }
 }

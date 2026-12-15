@@ -13,3 +13,6 @@ serde_json = "1"
 switchyard-routing = { path = "../switchyard-routing" }
 tempfile = "3"
 toml = "1"
+
+[dev-dependencies]
+proptest.workspace = true

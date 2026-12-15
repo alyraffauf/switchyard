@@ -11,3 +11,6 @@ percent-encoding = "2"
 regex = "1"
 regex-syntax = "0.8"
 serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+proptest.workspace = true

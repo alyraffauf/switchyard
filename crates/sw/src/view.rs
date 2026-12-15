@@ -70,7 +70,7 @@ const fn rgb(r: u8, g: u8, b: u8) -> Color {
     Color::Rgb { r, g, b }
 }
 
-fn clipped(text: &str, width: u16) -> String {
+pub(crate) fn clipped(text: &str, width: u16) -> String {
     let mut left = usize::from(width);
     let mut rendered = String::new();
     for grapheme in text.graphemes(true) {
@@ -141,7 +141,7 @@ fn centered(width: u16, text: &str) -> u16 {
     width.saturating_sub(u16::try_from(text.width()).unwrap_or(width)) / 2
 }
 
-fn draw(
+pub(crate) fn draw(
     out: &mut impl Write,
     picker: &Picker,
     light: bool,

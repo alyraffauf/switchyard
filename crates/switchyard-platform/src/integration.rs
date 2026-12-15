@@ -65,7 +65,7 @@ pub fn status() -> Status {
     support().map_or(Status::Disabled, |root| status_at(&root))
 }
 
-fn status_at(root: &Path) -> Status {
+pub(crate) fn status_at(root: &Path) -> Status {
     let mut status = Status::Disabled;
     for (_, _, path) in destinations(root) {
         if path.is_symlink() {
@@ -107,13 +107,13 @@ pub fn repair() -> io::Result<()> {
 }
 
 #[derive(Clone, Copy)]
-enum Change<'a> {
+pub(crate) enum Change<'a> {
     Enable(&'a Path),
     Repair(&'a Path),
     Disable,
 }
 
-fn apply(root: &Path, change: Change<'_>) -> io::Result<()> {
+pub(crate) fn apply(root: &Path, change: Change<'_>) -> io::Result<()> {
     let mut failures = Vec::new();
     for (browser, mozilla, path) in destinations(root) {
         if let Err(error) = update(&path, mozilla, change) {

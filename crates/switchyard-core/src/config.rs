@@ -73,7 +73,7 @@ pub fn path() -> PathBuf {
     dir().join("config.toml")
 }
 
-fn parse(data: &str) -> Result<Config> {
+pub(crate) fn parse(data: &str) -> Result<Config> {
     let mut table: toml::Table = toml::from_str(data)?;
     // Older versions used sanitize_links. A config may contain both keys,
     // in which case an explicit false in the current key must win.
@@ -113,7 +113,7 @@ pub fn edit<T>(
     edit_at(&path(), change).map_err(|error| error.to_string())
 }
 
-fn edit_at<T>(
+pub(crate) fn edit_at<T>(
     path: &Path,
     change: impl FnOnce(&mut Config) -> Result<T, String>,
 ) -> Result<(Config, T)> {

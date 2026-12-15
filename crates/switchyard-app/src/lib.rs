@@ -7,3 +7,6 @@ pub mod lists;
 pub mod metadata;
 pub mod picker;
 pub mod summary;
+
+#[cfg(test)]
+mod proptests;

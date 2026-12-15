@@ -8,3 +8,6 @@ publish = false
 
 [dependencies]
 switchyard-core = { path = "../switchyard-core" }
+
+[dev-dependencies]
+proptest.workspace = true

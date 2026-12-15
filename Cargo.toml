@@ -18,6 +18,9 @@ edition = "2024"
 rust-version = "1.92"
 license = "GPL-3.0-or-later"
 
+[workspace.dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+
 [dependencies]
 switchyard-platform = { path = "crates/switchyard-platform" }
 

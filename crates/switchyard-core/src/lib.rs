@@ -108,6 +108,9 @@ pub fn route(
 }
 
 #[cfg(test)]
+mod proptests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use routing::{Condition, Redirection, Rule};

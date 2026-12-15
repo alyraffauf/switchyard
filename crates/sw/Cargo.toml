@@ -14,3 +14,6 @@ switchyard-core = { path = "../switchyard-core" }
 terminal-colorsaurus = "1"
 unicode-segmentation = "1"
 unicode-width = "0.2"
+
+[dev-dependencies]
+proptest.workspace = true

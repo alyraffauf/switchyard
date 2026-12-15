@@ -24,4 +24,5 @@ plist = "1"
 serde_json = "1"
 
 [dev-dependencies]
+proptest.workspace = true
 tempfile = "3"
