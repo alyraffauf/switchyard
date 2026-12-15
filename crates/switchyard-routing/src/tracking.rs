@@ -33,7 +33,7 @@ impl Filter {
             None
         } else {
             let pattern = regex::escape(pattern)
-                .replace(r"\|\|", r"(^|\.)")
+                .replace(r"\|\|", r"(^|://|\.)")
                 .replace(r"\^", r"([^a-zA-Z0-9.\-%]|$)")
                 .replace(r"\*", ".*");
             Some(Regex::new(&format!("(?i){pattern}")).ok()?)
@@ -142,6 +142,32 @@ mod tests {
                 filter(&format!("https://example.com/?{input}"), &rules),
                 format!("https://example.com/?{expected}")
             );
+        }
+    }
+
+    #[test]
+    fn domain_anchored_tracking_rules_match_apex_and_subdomains_only() {
+        let rules =
+            parse_rules("||example.com^$removeparam=ref\n@@||example.com^$removeparam=keep");
+        for (input, expected) in [
+            (
+                "https://example.com/?ref=1&keep=2",
+                "https://example.com/?keep=2",
+            ),
+            (
+                "https://sub.example.com/path?ref=1&id=3",
+                "https://sub.example.com/path?id=3",
+            ),
+            (
+                "https://notexample.com/?ref=1",
+                "https://notexample.com/?ref=1",
+            ),
+            (
+                "https://other.org/example.com?ref=1",
+                "https://other.org/example.com?ref=1",
+            ),
+        ] {
+            assert_eq!(filter(input, &rules), expected, "{input}");
         }
     }
 
