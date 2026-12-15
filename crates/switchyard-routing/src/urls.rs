@@ -170,6 +170,16 @@ pub(super) struct UrlParts<'a> {
     fragment: &'a str,
 }
 
+fn is_valid_scheme(scheme: &str) -> bool {
+    scheme
+        .as_bytes()
+        .first()
+        .is_some_and(u8::is_ascii_alphabetic)
+        && scheme
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"+-.".contains(&byte))
+}
+
 impl<'a> UrlParts<'a> {
     pub fn parse(raw: &'a str) -> Option<Self> {
         let (raw, fragment) = raw.split_once('#').unwrap_or((raw, ""));
@@ -181,11 +191,7 @@ impl<'a> UrlParts<'a> {
             .map_or((raw, None), |(location, query)| (location, Some(query)));
         let (scheme, rest) = match location.split_once(':') {
             Some((scheme, rest)) if !scheme.contains('/') => {
-                if !scheme.as_bytes().first()?.is_ascii_alphabetic()
-                    || !scheme
-                        .bytes()
-                        .all(|byte| byte.is_ascii_alphanumeric() || b"+-.".contains(&byte))
-                {
+                if !is_valid_scheme(scheme) {
                     return None;
                 }
                 (scheme, rest)
@@ -276,7 +282,10 @@ pub fn sanitize_url(raw: &str) -> String {
 
 pub fn extract_domain(raw: &str) -> String {
     let with_scheme;
-    let raw = if raw.contains("://") {
+    let raw = if raw
+        .split_once("://")
+        .is_some_and(|(scheme, _)| is_valid_scheme(scheme))
+    {
         raw
     } else {
         with_scheme = format!("https://{raw}");

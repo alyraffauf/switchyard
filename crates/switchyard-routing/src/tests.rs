@@ -78,6 +78,11 @@ fn extracts_domain_without_credentials_port_path_or_query() {
         ("https://api.v2.example.com", "api.v2.example.com"),
         ("example.com", "example.com"),
         ("example.com/path", "example.com"),
+        (
+            "example.com/redirect?next=https://other.example/page",
+            "example.com",
+        ),
+        ("example.com?next=https://other.example", "example.com"),
         ("https://user:pass@example.com", "example.com"),
         ("https://192.168.1.1", "192.168.1.1"),
         ("https://192.168.1.1:8080", "192.168.1.1"),
