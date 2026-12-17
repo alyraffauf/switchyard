@@ -13,6 +13,8 @@
     then "${package}/Applications/Switchyard.app/Contents/MacOS/switchyard-native-host"
     else
       pkgs.writeShellScript "switchyard-native-host" ''
+        # Browsers can export library paths from a different nixpkgs revision.
+        unset LD_LIBRARY_PATH
         exec ${lib.getExe package} --native-host "$@"
       '';
   manifest = permissions: {
