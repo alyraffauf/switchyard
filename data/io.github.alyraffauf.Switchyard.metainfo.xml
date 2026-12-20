@@ -47,6 +47,19 @@
     >io.github.alyraffauf.Switchyard.desktop</launchable>
 
     <releases>
+    <release version="0.19.0" date="2026-12-20">
+    <url
+                type="details"
+            >https://github.com/alyraffauf/switchyard/releases/tag/v0.19.0</url>
+    <description translate="no">
+        <ul>
+        <li>Rebuilt Switchyard in Rust.</li>
+        <li>Tracking parameter removal now cleans links on root domains as well as subdomains.</li>
+        <li>Updated the built-in AdGuard tracking parameter filter list.</li>
+        <li>Fixed edge cases in domain matching and regular expression rules.</li>
+        </ul>
+    </description>
+    </release>
     <release version="0.18.2" date="2026-11-20">
     <url
                 type="details"
