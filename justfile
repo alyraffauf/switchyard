@@ -26,7 +26,7 @@ build-sw:
     cargo build --release --locked -p sw
     cp "${CARGO_TARGET_DIR:-target}/release/sw" sw
 
-# Build the native macOS application bundle and zip archive
+# Build the native macOS application bundle and disk image
 macos:
     macos/build.sh
 

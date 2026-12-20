@@ -8,7 +8,15 @@ Set Switchyard as your default browser to choose where links from other apps ope
 
 ## macOS
 
-On Apple Silicon, you can install Switchyard with [Home Manager](/docs/home-manager/). To build it yourself, use macOS 13 or later, the Xcode Command Line Tools and Rust 1.92 or later. Use the macOS 26 SDK or newer for Liquid Glass.
+On Apple Silicon (macOS 13 or later), download the `.dmg` from [GitHub Releases](https://github.com/alyraffauf/switchyard/releases/latest), open it, and drag **Switchyard.app** into **Applications**. You can also install Switchyard with [Home Manager](/docs/home-manager/).
+
+Release and local builds use an ad hoc signature and skip notarization. When downloaded in a browser, macOS blocks the first launch. Open the app once and click **Open Anyway** in **System Settings → Privacy & Security**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Switchyard.app
+```
+
+To build it yourself, use macOS 13 or later, the Xcode Command Line Tools, and Rust 1.92 or later. Use the macOS 26 SDK or newer for Liquid Glass.
 
 ```bash
 git clone https://github.com/alyraffauf/switchyard.git
@@ -17,7 +25,7 @@ macos/build.sh
 open target/release
 ```
 
-Drag **Switchyard.app** into **Applications** and open it. The local build uses an ad hoc signature and skips notarization.
+Drag **Switchyard.app** into **Applications** and open it.
 
 1. Press **⌘O** in Settings to try the picker. Paste a link with **⌘V**.
 2. Click a browser or press **⌘1** through **⌘9**. **Return** opens the first browser and **Escape** dismisses the picker.

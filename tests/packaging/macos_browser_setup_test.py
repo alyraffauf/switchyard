@@ -1,7 +1,8 @@
-"""Exercise the installed manifests against the actual Mac app in a temporary home."""
+"""Exercise the packaged Mac app, native host manifests, and disk image."""
 
 import json
 import os
+import re
 import struct
 import subprocess
 import sys
@@ -60,6 +61,59 @@ class MacBrowserSetupTest(unittest.TestCase):
             app.unlink()
             subprocess.run(["bash", INSTALLER, "--uninstall"], env=env, check=True)
             self.assertEqual(list(home.rglob(f"{HOST}.json")), [])
+
+    def test_dmg_contains_signed_app_and_applications_symlink(self) -> None:
+        target = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target"))
+        cargo_toml = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
+        match = re.search(r'^version = "([^"]+)"', cargo_toml, re.MULTILINE)
+        self.assertIsNotNone(match)
+        assert match is not None
+        dmg = (
+            target
+            / "release"
+            / f"Switchyard-{match.group(1)}-{os.uname().machine}.dmg"
+        )
+        self.assertTrue(dmg.is_file(), f"missing disk image {dmg}")
+
+        with tempfile.TemporaryDirectory() as temp:
+            mountpoint = Path(temp) / "mount"
+            mountpoint.mkdir()
+            subprocess.run(
+                [
+                    "hdiutil",
+                    "attach",
+                    "-nobrowse",
+                    "-readonly",
+                    "-mountpoint",
+                    str(mountpoint),
+                    str(dmg),
+                ],
+                check=True,
+                timeout=30,
+            )
+            try:
+                app = mountpoint / "Switchyard.app"
+                self.assertTrue((app / "Contents/Info.plist").is_file())
+                self.assertTrue((app / "Contents/MacOS/switchyard").is_file())
+                native_host = app / "Contents/MacOS/switchyard-native-host"
+                self.assertTrue(native_host.is_symlink())
+                self.assertEqual(os.readlink(native_host), "switchyard")
+
+                applications = mountpoint / "Applications"
+                self.assertTrue(applications.is_symlink())
+                self.assertEqual(os.readlink(applications), "/Applications")
+
+                subprocess.run(
+                    ["codesign", "--verify", "--strict", str(app)],
+                    check=True,
+                    timeout=30,
+                )
+            finally:
+                subprocess.run(
+                    ["hdiutil", "detach", "-force", str(mountpoint)],
+                    check=False,
+                    timeout=30,
+                )
 
 
 if __name__ == "__main__":
