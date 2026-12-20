@@ -37,14 +37,22 @@ flatpak install flathub io.github.alyraffauf.Switchyard
   <img src="data/screenshots/macos-picker.png" alt="Switchyard on macOS offering four browsers for developer.apple.com" width="468">
 </p>
 
-Build on macOS 13 or newer with the Xcode Command Line Tools and Rust 1.92 or newer. Use the macOS 26 SDK or later for Liquid Glass.
+Download the Apple Silicon `.dmg` from [GitHub Releases](https://github.com/alyraffauf/switchyard/releases/latest) on macOS 13 or newer, open it, and drag **Switchyard.app** into **Applications**.
+
+Release builds use an ad hoc signature and skip notarization. When downloaded in a browser, macOS blocks the first launch. Open the app once and click **Open Anyway** under **System Settings → Privacy & Security**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Switchyard.app
+```
+
+To build from source on macOS 13 or newer, install the Xcode Command Line Tools and Rust 1.92 or newer. Use the macOS 26 SDK or later for Liquid Glass.
 
 ```bash
 macos/build.sh  # or just macos
 open target/release/Switchyard.app
 ```
 
-The build produces `Switchyard.app` and `Switchyard.zip` in `target/release`. It signs the app ad hoc by default. Set `SWITCHYARD_SIGN_IDENTITY` to select a signing identity. The script does not notarize the app.
+The build produces `Switchyard.app` and `Switchyard-<version>-<arch>.dmg` in `target/release`. It signs the app ad hoc by default. Set `SWITCHYARD_SIGN_IDENTITY` to select a signing identity. The script does not notarize the app.
 
 Move Switchyard to Applications before setting it as your default browser or installing browser integration. Launch the app to open Settings. Choose **General → Set as Default** to let macOS send web links to Switchyard. Settings has a Dock icon and a full menu bar. Close Settings to hide the Dock icon. With **Keep Switchyard running in the background** enabled, Switchyard stays available for incoming links. Open the app again to return to Settings.
 
